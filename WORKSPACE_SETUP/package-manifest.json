@@ -6,7 +6,7 @@
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "1177e5d98131494c8786a5a252a9a0091e9d092a3ebaadcc123a996280d0ee0f",
+      "sha256": "c60d6ae68d99f84a16bf2600380b80c0c6b166745cce985745a678414a0b6db1",
       "destinations": []
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "source": "payload/root/DAILY_WORK.md",
-      "sha256": "17fcaf8cdb4d17673c6dd07cca63d1bef2fafd4a62a39e81abec180bb0f18f94",
+      "sha256": "651d67dea940ec8148b3a6e3e2d982903a3380a9cc986f4e532cdde3f9cdd1df",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -252,7 +252,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-init/scripts/ticket.py",
-      "sha256": "debb6bd6740df2748ce22c6fc0f67f505005b872593a3cba961878b54d573d15",
+      "sha256": "771a0d3fd6cd6d3de921c48a712d42cd3eadcb3e936bdc14db9d20fe34de618e",
       "destinations": [
         {
           "directory_id": "ai_work",

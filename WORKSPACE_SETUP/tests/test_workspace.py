@@ -998,6 +998,48 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertEqual(before, {p.relative_to(source).as_posix(): p.read_bytes() for p in source.rglob('*') if p.is_file()})
         self.assertEqual(self.ticket('restore')['status'], 'already-active')
 
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX permission bits')
+    def test_archive_restore_preserves_ordinary_modes_under_different_umasks(self):
+        self.init()
+        tickets = self.target / 'AI_WORK/tickets'
+        for number, (archive_umask, restore_umask) in enumerate(((0, 0o077), (0o077, 0o022)), 1):
+            with self.subTest(archive_umask=oct(archive_umask), restore_umask=oct(restore_umask)):
+                ticket_id = f'MODE-{number}'
+                self.ticket('create', tid=ticket_id, optional='files')
+                active = tickets / 'active' / ticket_id
+                archive = tickets / 'archive' / ticket_id
+                (active / 'files/empty').mkdir()
+                (active / 'files/asset.bin').write_bytes(b'\x00\xff attachment')
+                (active / 'files/tool').write_bytes(b'synthetic executable, never run')
+                permissions = {'.': 0o1750, 'brief.md': 0o440, 'files': 0o700, 'files/empty': 0o550,
+                               'files/asset.bin': 0o600, 'files/tool': 0o6750}
+                for name, mode in permissions.items():
+                    (active / name).chmod(mode)
+                expected = {name: mode & 0o777 for name, mode in permissions.items()}
+                for action, source, dest, mask in (('archive', active, archive, archive_umask),
+                                                   ('restore', archive, active, restore_umask)):
+                    previous = os.umask(mask)
+                    try:
+                        self.ticket(action, tid=ticket_id)
+                    finally:
+                        os.umask(previous)
+                    self.assertFalse(source.exists())
+                    self.assertEqual({name: stat.S_IMODE((dest / name).stat().st_mode) for name in expected}, expected)
+                    self.assertEqual((dest / 'files/asset.bin').read_bytes(), b'\x00\xff attachment')
+
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX permission bits')
+    def test_transfer_read_only_empty_ticket_removes_marker_before_restoring_root_mode(self):
+        self.init()
+        tickets = self.target / 'AI_WORK/tickets'
+        source = tickets / 'active/ABC-1234'
+        source.mkdir()
+        source.chmod(0o500)
+        self.ticket('archive')
+        self.assertFalse(source.exists())
+        dest = tickets / 'archive/ABC-1234'
+        self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o500)
+        self.assertEqual(list(dest.iterdir()), [])
+
     def test_archive_collision_and_link(self):
         self.init()
         self.ticket('create', optional='files')
@@ -1021,19 +1063,85 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.ticket('create', optional='files')
         source = self.target / 'AI_WORK/tickets/active/ABC-1234'
         (source / 'files/asset.bin').write_bytes(b'valuable synthetic data')
+        dest = self.target / 'AI_WORK/tickets/archive/ABC-1234'
         mod, script = self.ticket_module()
-        real_open = Path.open
-        def fail(path, mode='r', *args, **kwargs):
-            if 'archive' in path.parts and path.name == 'asset.bin' and mode == 'xb':
-                raise OSError('synthetic copy failure')
-            return real_open(path, mode, *args, **kwargs)
-        with patch.object(Path, 'open', fail), guard(self.target):
-            with self.assertRaises(mod.TicketError):
-                mod.perform('archive', 'ABC-1234', script=script)
+
+        @contextmanager
+        def fail(path, mode, *, opener):
+            with open(path, mode, opener=opener) as stream:
+                if path == dest / 'files/asset.bin':
+                    if os.name == 'posix':
+                        for directory in (dest, dest / 'files'):
+                            self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o700)
+                        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+                    stream.write(b'partial')
+                    raise OSError('synthetic copy failure')
+                yield stream
+
+        previous = os.umask(0)
+        try:
+            with patch.object(mod, 'open', fail, create=True), guard(self.target):
+                with self.assertRaisesRegex(mod.TicketError, 'synthetic copy failure'):
+                    mod.perform('archive', 'ABC-1234', script=script)
+        finally:
+            os.umask(previous)
         self.assertEqual((source / 'files/asset.bin').read_bytes(), b'valuable synthetic data')
-        self.assertTrue((self.target / 'AI_WORK/tickets/archive/ABC-1234' / mod.TRANSFER_MARKER).exists())
+        self.assertEqual((dest / 'files/asset.bin').read_bytes(), b'partial')
+        self.assertTrue((dest / mod.TRANSFER_MARKER).exists())
         with self.assertRaises(Exception):
             self.ticket('restore')
+
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX permission bits')
+    def test_transfer_prune_failure_keeps_verified_copy_under_private_root(self):
+        self.init()
+        self.ticket('create', optional='files')
+        tickets = self.target / 'AI_WORK/tickets'
+        source = tickets / 'active/ABC-1234'
+        dest = tickets / 'archive/ABC-1234'
+        asset = source / 'files/asset.bin'
+        asset.write_bytes(b'complete synthetic data')
+        asset.chmod(0o640)
+        brief = (source / 'brief.md').read_bytes()
+        real_unlink = Path.unlink
+
+        def fail(path, *args, **kwargs):
+            if path == asset:
+                raise OSError('synthetic prune failure')
+            return real_unlink(path, *args, **kwargs)
+
+        with patch.object(Path, 'unlink', fail):
+            with self.assertRaisesRegex(Exception, 'Transfer incomplete.*synthetic prune failure'):
+                self.ticket('archive')
+        self.assertFalse((source / 'brief.md').exists())
+        self.assertEqual(asset.read_bytes(), b'complete synthetic data')
+        self.assertEqual((dest / 'brief.md').read_bytes(), brief)
+        self.assertEqual((dest / 'files/asset.bin').read_bytes(), asset.read_bytes())
+        self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((dest / 'files/asset.bin').stat().st_mode), 0o640)
+        self.assertTrue((dest / '.ticket-transfer-incomplete.json').exists())
+
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX permission bits')
+    def test_transfer_final_root_mode_failure_marks_verified_destination(self):
+        self.init()
+        self.ticket('create')
+        tickets = self.target / 'AI_WORK/tickets'
+        source = tickets / 'active/ABC-1234'
+        dest = tickets / 'archive/ABC-1234'
+        brief = (source / 'brief.md').read_bytes()
+        real_chmod = Path.chmod
+
+        def fail(path, mode, **kwargs):
+            if path == dest:
+                raise OSError('synthetic final chmod failure')
+            return real_chmod(path, mode, **kwargs)
+
+        with patch.object(Path, 'chmod', fail):
+            with self.assertRaisesRegex(Exception, 'Transfer incomplete.*synthetic final chmod failure'):
+                self.ticket('archive')
+        self.assertFalse(source.exists())
+        self.assertEqual((dest / 'brief.md').read_bytes(), brief)
+        self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
+        self.assertTrue((dest / '.ticket-transfer-incomplete.json').exists())
 
     def test_missing_template_broken_link_duplicate_and_user_edits(self):
         root = self.init()
@@ -1139,6 +1247,30 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
                 mod.perform('archive', 'ABC-1234', script=script)
         self.assertEqual((source / 'brief.md').read_bytes(), b'new user edit')
         self.assertTrue((self.target / 'AI_WORK/tickets/archive/ABC-1234' / mod.TRANSFER_MARKER).exists())
+
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX permission bits')
+    def test_transfer_source_mode_change_refuses_pruning(self):
+        self.init()
+        self.ticket('create', optional='files')
+        mod, script = self.ticket_module()
+        tickets = self.target / 'AI_WORK/tickets'
+        source = tickets / 'active/ABC-1234'
+        dest = tickets / 'archive/ABC-1234'
+        (source / 'files').chmod(0o750)
+        original = mod.snapshot
+
+        def changed_snapshot(folder, root):
+            if dest.exists():
+                (source / 'files').chmod(0o700)
+            return original(folder, root)
+
+        with patch.object(mod, 'snapshot', changed_snapshot), guard(self.target):
+            with self.assertRaisesRegex(mod.TicketError, 'Transfer incomplete.*Source changed'):
+                mod.perform('archive', 'ABC-1234', script=script)
+        self.assertTrue((dest / mod.TRANSFER_MARKER).exists())
+        self.assertEqual((source / 'brief.md').read_bytes(), (dest / 'brief.md').read_bytes())
+        self.assertEqual(stat.S_IMODE((source / 'files').stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((dest / 'files').stat().st_mode), 0o700)
 
     def test_manifest_source_redirection_and_readonly_instruction_data(self):
         package = self.copy_package()

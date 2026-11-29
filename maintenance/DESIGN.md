@@ -633,6 +633,8 @@ The explicit `/ca-jira-ticket-archive ID` and `/ca-jira-ticket-restore ID` skill
 
 Use a no-overwrite move strategy, with exclusive destination reservation and explicit recovery on partial failure if necessary; ordinary replace/rename operations that can replace an existing destination are insufficient. Tickets and their descendants must be ordinary files/directories, with no symlinks/junctions; reject before mutation. If safe no-overwrite movement cannot be guaranteed, fail rather than use an unsafe fallback. Do not delete either copy after a failed/partial move without verified completion and clearly reported ownership.
 
+On POSIX, reserve the destination root and subdirectories with at most `0700` and create payload files with at most `0600`. Verify the bytes and recheck the source inventory and modes before applying ordinary read, write and execute bits to descendants or pruning anything. Keep the destination root owner-only until pruning finishes, then apply its source mode. Preservation covers the ordinary permission bits on files and directories. Ownership, ACLs, extended attributes and special mode bits are outside that guarantee. Native Windows ACL and inheritance behavior is unqualified.
+
 Archiving is an explicit developer action; the framework does not infer Jira resolution. Already archived/restored tickets return an informative no-op if the opposite location is absent. Links to a ticket from outside its folder may need manual updating; only internal relative links are guaranteed to survive.
 
 ### 10.5 Normal development and regression safety

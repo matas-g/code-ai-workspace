@@ -128,8 +128,8 @@ def create_resources(folder, data, make_files, root):
 
 
 def snapshot(folder, root):
-    safe(folder, root)
-    files, directories = {}, []
+    files = {}
+    directories = {".": safe(folder, root).stat().st_mode & 0o777}
     def walk(directory):
         for child in sorted(safe(directory, root).iterdir()):
             safe(child, root)
@@ -138,24 +138,29 @@ def snapshot(folder, root):
                 raise TicketError("Incomplete transfer marker found; reconcile the ticket manually.")
             if child.name == CREATION_MARKER or child.name.startswith(STAGE_PREFIX):
                 raise TicketError("Incomplete creation metadata/staging found; reconcile the ticket manually.")
-            if ordinary(child, "directory"):
-                directories.append(rel)
+            before = child.lstat()
+            mode = before.st_mode & 0o777
+            if stat.S_ISDIR(before.st_mode):
+                directories[rel] = mode
                 walk(child)
-            elif ordinary(child, "file"):
-                before = child.stat()
+            elif stat.S_ISREG(before.st_mode):
                 h = hashlib.sha256()
                 with child.open("rb") as stream:
                     for data in iter(lambda: stream.read(1024 * 1024), b""):
                         h.update(data)
                 after = child.stat()
-                signature = lambda s: (s.st_size, s.st_mtime_ns, s.st_ino, s.st_dev)
+                signature = lambda s: (s.st_size, s.st_mtime_ns, s.st_ino, s.st_dev, s.st_mode)
                 if signature(before) != signature(after):
                     raise TicketError("Source changed during inspection; nothing removed.")
-                files[rel] = h.hexdigest()
+                files[rel] = h.hexdigest(), mode
             else:
                 raise TicketError("Non-ordinary ticket entry refused: " + rel)
     walk(folder)
-    return files, sorted(directories)
+    return files, directories
+
+
+def open_private_file(path, flags):
+    return os.open(path, flags, 0o600)
 
 
 def move_ticket(source, dest, root):
@@ -165,24 +170,28 @@ def move_ticket(source, dest, root):
     No operation replaces a pre-existing destination. No automatic rollback deletion.
     """
     files, dirs = snapshot(source, root)
-    safe(dest, root).mkdir()  # exclusive reservation
+    posix = os.name == "posix"
+    directory_mode = 0o700 if posix else 0o777
+    subdirs = sorted(dirs.keys() - {"."}, key=lambda rel: (len(Path(rel).parts), rel))
+    safe(dest, root).mkdir(mode=directory_mode)  # exclusive reservation
     marker = dest / TRANSFER_MARKER
+    marker_data = json.dumps({"source": source.relative_to(root).as_posix(), "status": "incomplete"}).encode()
     try:
-        write_new(marker, json.dumps({"source": source.relative_to(root).as_posix(), "status": "incomplete"}).encode(), root)
-        for rel in sorted(dirs, key=lambda x: (len(Path(x).parts), x)):
-            safe(dest / rel, root).mkdir()
-        for rel, expected in files.items():
+        write_new(marker, marker_data, root)
+        for rel in subdirs:
+            safe(dest / rel, root).mkdir(mode=directory_mode)
+        for rel, (expected, _) in files.items():
             src = safe(source / rel, root)
             dst = safe(dest / rel, root)
             h = hashlib.sha256()
-            with src.open("rb") as inp, dst.open("xb") as out:
+            with src.open("rb") as inp, open(dst, "xb", opener=open_private_file) as out:
                 for data in iter(lambda: inp.read(1024 * 1024), b""):
                     out.write(data)
                     h.update(data)
             if h.hexdigest() != expected:
                 raise TicketError("Source changed during transfer; inspect both locations.")
         # Destination verification must ignore only our own reserved marker.
-        for rel, expected in files.items():
+        for rel, (expected, _) in files.items():
             h = hashlib.sha256()
             with safe(dest / rel, root).open("rb") as stream:
                 for data in iter(lambda: stream.read(1024 * 1024), b""):
@@ -191,19 +200,34 @@ def move_ticket(source, dest, root):
                 raise TicketError("Destination verification failed; source retained.")
         if snapshot(source, root) != (files, dirs):
             raise TicketError("Source changed; reconcile both copies manually.")
-        for rel, expected in files.items():
+        if posix:
+            for rel, (_, mode) in files.items():
+                safe(dest / rel, root).chmod(mode)
+            for rel in reversed(subdirs):
+                safe(dest / rel, root).chmod(dirs[rel])
+        for rel, (expected, mode) in files.items():
             src = safe(source / rel, root)
             h = hashlib.sha256()
             with src.open("rb") as stream:
                 for data in iter(lambda: stream.read(1024 * 1024), b""):
                     h.update(data)
-            if h.hexdigest() != expected:
+            if h.hexdigest() != expected or src.stat().st_mode & 0o777 != mode:
                 raise TicketError("Source changed before cleanup; reconcile both locations manually.")
             src.unlink()
-        for rel in sorted(dirs, key=lambda x: (len(Path(x).parts), x), reverse=True):
-            safe(source / rel, root).rmdir()
-        safe(source, root).rmdir()
+        for rel in [*reversed(subdirs), "."]:
+            directory = safe(source / rel, root)
+            if directory.stat().st_mode & 0o777 != dirs[rel]:
+                raise TicketError("Source directory permissions changed before cleanup; reconcile both locations manually.")
+            directory.rmdir()
         safe(marker, root).unlink()
+        if posix:
+            # Keep the destination root private until pruning is complete. Its
+            # final mode may also prevent removing the marker (e.g. an empty 0500 ticket).
+            try:
+                safe(dest, root).chmod(dirs["."])
+            except (OSError, TicketError):
+                write_new(marker, marker_data, root)
+                raise
     except (OSError, TicketError) as exc:
         raise TicketError("Transfer incomplete. Inspect source and destination; do not delete either without reconciling the marker. Cause: " + str(exc)) from exc
 

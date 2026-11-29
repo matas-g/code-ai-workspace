@@ -23,6 +23,8 @@ Init creates only a brief unless you request optional files. Repeating it **pres
 
 You can also move the whole ticket folder, including attachments, between `tickets/active/` and `tickets/archive/`. Keep it unchanged, keep one copy and wait for ticket commands to finish. The commands refuse collisions and verify copied contents. External links to the ticket may need updating after either method.
 
+On macOS, the commands start the copy with owner-only permission bits and restore the source's ordinary read, write and execute bits after verifying the copy. Ownership, ACLs, extended attributes and special mode bits are outside that guarantee. Windows ACL and inheritance behavior remains unverified.
+
 ## Copilot commands
 
 | Command | Action |

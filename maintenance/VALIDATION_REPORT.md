@@ -3,6 +3,16 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased ticket transfer permissions — issue #5 — 29 November 2026
+
+Implemented [#5](https://github.com/matas-g/code-ai-workspace/issues/5) from `7418eee`. On macOS 27.2.1 (26B131), arm64, the baseline reproduced a `0700` ticket and attachment directory becoming `0755` and a `0600` attachment becoming `0644` under umask `022`, with the source removed.
+
+- Python 3.15.0 with `-I -S -B`: 11 focused tests passed in 2.994 seconds. The final isolated package passed all 128 tests in 23.817 seconds, with no skips. Manifest preparation produced identical source and isolated package bytes.
+- Archive and restore preserve ordinary file and directory modes under umasks `000`, `022` and `077`. The tests include read-only files and directories, executable bits, special-bit stripping and an empty `0500` ticket. Binary bytes, no-overwrite behavior and relocated installed commands remain covered.
+- Injected mid-copy and prune failures retained a marked destination under an owner-only root. The mid-copy test observed `0700` directories and a `0600` file at creation. An injected final root-mode failure left a marked, verified destination. A source mode change before cleanup refused pruning.
+
+The permission contract covers ordinary POSIX mode bits. Ownership, ACLs, extended attributes and special mode bits are outside it. Native Windows ACL/inheritance and Copilot GUI behavior were outside these checks. This evidence applies to the source candidate. The published 0.1.23 package retains its original transfer behavior.
+
 ## Unreleased Python 3.12 minimum — issue #11 — 29 November 2026
 
 Implemented [#11](https://github.com/matas-g/code-ai-workspace/issues/11) locally from `589f30c`. The runtime owns the minimum, the builder reads it statically into the manifest, and the initializer checks agreement. CLI tests check that the bootstrapping Start script, standalone ticket helper and launcher probes agree with the runtime. Setup requires an approved interpreter that the user installs manually. The setup and compatibility guides explain how to adopt the new toolkit through a fresh install and manual transfer.
