@@ -10,6 +10,7 @@ creating categories only when useful. A simple note can be `topic.md`; a guide w
 Suggested fields: purpose, prerequisites, steps, caveats, source links and last verified date.
 Do not present old screenshots or personal notes as current official guidance.
 
-[Example guide](examples/example-guide/guide.md) is entirely synthetic and may be removed manually.
+[Example guide](examples/example-guide/guide.md) is entirely synthetic. To remove it, delete the
+`examples/example-guide/` folder. The index link is optional once that folder is removed.
 Copilot can read relevant articles when directed; do not attach this whole directory by default.
 Choose an allowed backup location yourself; the initializer does not configure cloud synchronization.

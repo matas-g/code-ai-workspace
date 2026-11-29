@@ -72,7 +72,7 @@
     },
     {
       "source": "payload/knowledge/README.md",
-      "sha256": "1ead44837fc29f83a77f2f9bf70921bcb21ca09c88aeea00e3a3965974e4d798",
+      "sha256": "195779614f05baaad1424a7eddecf3685a99024c05da3c7bfe406da8aef8df9d",
       "destinations": [
         {
           "directory_id": "knowledge",
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "b09f56634a72fef87746fa5d97186393c54797847812b8b8b256e20327694b20",
+      "sha256": "3a4bc315c1110c1310a7115463163c6a17c054780dbd6681f99f07c10edfe99b",
       "destinations": [
         {
           "directory_id": "ai_work",

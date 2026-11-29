@@ -1184,6 +1184,90 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertTrue(any('Duplicate active-location skill name' in x['evidence'] for x in findings))
         self.assertTrue(any('Missing linked resource' in x['evidence'] for x in findings))
 
+    def test_removing_synthetic_knowledge_guide_keeps_required_links_strict(self):
+        renamed = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        for config in (self.config, renamed):
+            knowledge = config['directories']['knowledge']
+            with self.subTest(knowledge=knowledge):
+                root = self.init(config=config, target=self.work / knowledge)
+                index = root / knowledge / 'README.md'
+                shutil.rmtree(index.parent / 'examples/example-guide')
+                _, config, state = self.live(root)
+                with guard('readonly'):
+                    findings = w.validate_root(root, config, state)
+                self.assertFalse([entry for entry in findings if entry['severity'] == 'error'], findings)
+                self.assertTrue(any('Optional synthetic example removed' in entry['evidence'] for entry in findings))
+
+                index.write_bytes(index.read_bytes() + b'\n[Required guide](required.md)\n')
+                required = root / config['directories']['ai_work'] / 'project/overview.md'
+                required.unlink()
+                with guard('readonly'):
+                    findings = w.validate_root(root, config, state)
+                errors = [entry for entry in findings if entry['severity'] == 'error']
+                self.assertTrue(any(entry['evidence'] == 'Missing linked resource: required.md' for entry in errors))
+                self.assertTrue(any(entry['path'].endswith('project/overview.md') for entry in errors))
+
+    def test_audit_checks_links_after_malformed_url_and_skips_code_examples(self):
+        root = self.init()
+        ai = root / 'AI_WORK'
+        (ai / 'with spaces (é).md').touch()
+        (ai / 'path(part).md').touch()
+        (ai / 'AGENTS.md').write_text(
+            'Inline `[example](inline.md)`, ``another `[example](double.md)``, '
+            'and `multiline\n[example](multiline.md)`.\n'
+            '```[example](triple.md)``` is inline too.\n\n'
+            '~~~markdown\n[example](fenced.md)\n~~~\n'
+            '````sh\n```\n[example](inner-fence.md)\n````\n'
+            '    [example](indented.md)\n'
+            '> [example](unsupported-quote.md)\n'
+            '[Reference][id]\n[outer [nested]](unsupported.md)\n'
+            '[escaped destination](with\\ spaces.md)\n'
+            '[deep destination](path(nested(part)).md)\n'
+            '[`label`](path(part).md "Title")\n'
+            '![angle and encoded](<with spaces (%C3%A9).md> "Title")\n'
+            '[external](//example.org/offline)\n[section](#heading)\n'
+            '[malformed](https://[invalid)\n'
+            '[following](missing-next.md)\n',
+            encoding='utf-8')
+        (ai / 'CLAUDE.md').write_text('[later document](missing-later.md)\n')
+        workspace = root / 'ide_configs/Code-AI.code-workspace'
+        workspace.write_bytes(b'{\n  // Keep this comment and unknown property.\n  "custom": {"flag": true},\n'
+                              + workspace.read_bytes().split(b'{', 1)[1])
+        before = self.snapshot(root)
+        _, config, state = self.live()
+        with guard('readonly'):
+            findings = w.audit_root(root, config, state)
+        self.assertEqual(self.snapshot(root), before)
+        instructions = [entry for entry in findings if entry['severity'] == 'warning'
+                        and entry['path'].endswith(('AGENTS.md', 'CLAUDE.md'))]
+        self.assertEqual(len(instructions), 3, instructions)
+        self.assertTrue(instructions[0]['evidence'].startswith("Malformed link 'https://[invalid':"), instructions)
+        self.assertEqual([entry['evidence'] for entry in instructions[1:]],
+                         ['Missing linked resource: missing-next.md', 'Missing linked resource: missing-later.md'])
+
+    def test_skill_metadata_accepts_crlf_and_bom_with_raw_drift_hashes(self):
+        root = self.init()
+        skill = root / 'AI_WORK/.github/skills/ca-config-audit/SKILL.md'
+        _, config, state = self.live()
+        relative = skill.relative_to(root).as_posix()
+        original = skill.read_bytes()
+        metadata = w.runtime.skill_metadata(skill, root, True)
+        recorded = next(entry['sha256'] for entry in state['managed_files'] if entry['path'] == relative)
+        self.assertEqual(w.runtime.digest(original), recorded)
+        crlf = original.replace(b'\n', b'\r\n')
+        for data in (crlf, b'\xef\xbb\xbf' + original, b'\xef\xbb\xbf' + crlf):
+            with self.subTest(data=data[:16]):
+                skill.write_bytes(data)
+                before = self.snapshot(root)
+                self.assertNotEqual(w.runtime.digest(data), recorded)
+                with guard('readonly'):
+                    self.assertEqual(w.runtime.skill_metadata(skill, root, True), metadata)
+                    findings = w.audit_root(root, config, state)
+                self.assertEqual(self.snapshot(root), before)
+                self.assertFalse([entry for entry in findings if entry['severity'] == 'error'], findings)
+                self.assertTrue(any(entry['path'] == relative and entry['severity'] == 'info'
+                                    and 'differs from recorded baseline' in entry['evidence'] for entry in findings))
+
     def test_recovery_reproducible_configuration_and_private_data_separation(self):
         first = self.init()
         second = self.init(target=self.work / 'Restored')

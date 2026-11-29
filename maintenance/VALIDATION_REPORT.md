@@ -3,6 +3,12 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased validation accuracy — issue #10 — 29 November 2026
+
+Reproduced all four cases on `a85b319`: a removed synthetic guide and an inline code example raised missing-link errors, CRLF skill metadata was rejected, and a malformed IPv6 URL aborted audit. In the updated default and custom installed workspaces, `validate --format json` and `audit --format json` reported structural validity after removing the example and converting a skill to CRLF with a UTF-8 BOM. Audit reported the malformed link and continued to the following link. Tests verify that required resources remain strict, raw bytes still determine drift, and audit preserves the workspace JSONC and other files byte for byte.
+
+All 143 tests passed in 17.125 seconds on macOS 27.2.1 arm64 with Python 3.15.0 and `-I -S -B`. The 12 link-related checks and the focused skill metadata case passed separately. The isolated package matched the checkout and both passed read-only release verification. Logs and fixtures are under `_tmp/issue-10.ndrRqG/`.
+
 ## Unreleased daily guide reference — issue #9 — 29 November 2026
 
 On the source candidate based on `6a3c69e`, regenerated the manifest and passed read-only release verification. All 140 isolated tests passed in 16.181 seconds on macOS 27.2.1 arm64 with Python 3.15.0. The main workflow and fenced command blocks match the baseline. Nine link checks confirmed the root guide, Copilot guide and daily guide each reach the same optional heading in default, custom and relocated layouts. All three passed installed structural validation. The [manual tracker](MANUAL_TESTS.md#observed-macos-daily-guide-retest--29-november-2026) records the two actual VS Code rendering paths. Fixtures and logs are under `_tmp/issue-9.qD5kUY/`.

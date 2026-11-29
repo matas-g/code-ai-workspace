@@ -34,6 +34,12 @@ MARKER = ".initialization-incomplete.json"
 RESERVED = re.compile(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$", re.I)
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,63}\Z")
 TOKEN = re.compile(r"\{\{([a-z_]+)\}\}")
+MARKDOWN_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+MARKDOWN_LINK = re.compile(
+    r"(?<![\\\[])\[[^\[\]\n]*\]\([ \t]*+"
+    r"(?P<target><[^<>\x00\\\n]*>|(?:[^ \t()<>\x00\\\n]|\([^ \t()<>\x00\\\n]*\))*+)"
+    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\)"""
+)
 GROUPS = ("primary_repositories", "other_repositories", "company_documentation")
 PREFIXES = dict(zip(GROUPS, ("MAIN", "OTHER", "DOCS")))
 
@@ -318,32 +324,89 @@ def finding(severity, path, evidence, remedy="", classification="deterministic")
     return {"severity": severity, "path": str(path), "evidence": evidence, "remedy": remedy, "classification": classification}
 
 
-def markdown_links(path, root, severity="error"):
+def markdown_paragraphs(text):
+    """Yield prose outside top-level fences and indented code."""
+    paragraph = []
+    fence = ""
+    for line in text.splitlines():
+        marker = MARKDOWN_FENCE.fullmatch(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        if marker and marker[1].startswith("`") and "`" in marker[2]:
+            marker = None
+        if not line.strip() or line.startswith(("    ", "\t")) or line.lstrip().startswith(">") or marker:
+            if paragraph:
+                yield "\n".join(paragraph)
+                paragraph.clear()
+            if marker:
+                fence = marker[1]
+        else:
+            paragraph.append(line)
+    if paragraph:
+        yield "\n".join(paragraph)
+
+
+def mask_inline_code(text):
+    """Match equal-length backtick delimiters without rescanning for each opener."""
+    runs = list(re.finditer(r"`+", text))
+    next_end = {}
+    closes_at = {}
+    for run in reversed(runs):
+        length = len(run[0])
+        if length in next_end:
+            closes_at[run.start()] = next_end[length]
+        next_end[length] = run.end()
+    chunks = []
+    offset = 0
+    for run in runs:
+        start = run.start()
+        end = closes_at.get(start)
+        if start < offset or end is None:
+            continue
+        preceding = start
+        while preceding > 0 and text[preceding - 1] == "\\":
+            preceding -= 1
+        if (start - preceding) % 2:
+            continue
+        chunks.extend((text[offset:start], "\0" + "\n" * text[start:end].count("\n")))
+        offset = end
+    chunks.append(text[offset:])
+    return "".join(chunks)
+
+
+def markdown_links(path, root, severity="error", *, optional_example=None):
     result = []
     safe(path, root)
+    relative_path = path.relative_to(root)
     if path.stat().st_size > 1024 * 1024:
-        return [finding("warning", path.relative_to(root), "Document exceeds 1 MiB; link inspection skipped.")]
-    data = file_bytes(path, root)
-    text = re.sub(r"```.*?```", "", data.decode("utf-8"), flags=re.S)
-    for dest in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text):
-        dest = dest.strip().strip("<>")
-        if urlsplit(dest).scheme or dest.startswith("#"):
-            continue
-        dest = unquote(dest.split("#", 1)[0])
-        if not dest:
-            continue
-        p = Path(os.path.abspath(path.parent / dest))
-        try:
-            safe(p, root)
-            if not present(p):
-                result.append(finding(severity, path.relative_to(root), "Missing linked resource: " + dest, "Restore/reconcile this resource manually."))
-        except WorkspaceError as exc:
-            result.append(finding(severity, path.relative_to(root), str(exc)))
+        return [finding("warning", relative_path, "Document exceeds 1 MiB; link inspection skipped.")]
+    text = file_bytes(path, root).decode("utf-8")
+    for paragraph in markdown_paragraphs(text):
+        for link in MARKDOWN_LINK.finditer(mask_inline_code(paragraph)):
+            target = link["target"]
+            if target.startswith("<"):
+                target = target[1:-1]
+            try:
+                parts = urlsplit(target)
+                if parts.scheme or parts.netloc or not parts.path:
+                    continue
+                dest = unquote(parts.path, errors="strict")
+                p = Path(os.path.abspath(path.parent / dest))
+                safe(p, root)
+                if not present(p) and not (p == optional_example and not present(p.parent)):
+                    result.append(finding(severity, relative_path, "Missing linked resource: " + dest,
+                                          "Restore/reconcile this resource manually."))
+            except ValueError as exc:
+                result.append(finding(severity, relative_path, "Malformed link " + repr(target) + ": " + str(exc)))
+            except (WorkspaceError, OSError) as exc:
+                result.append(finding(severity, relative_path, str(exc)))
     return result
 
 
 def skill_metadata(path, root, strict):
-    text = file_bytes(path, root).decode("utf-8")
+    text = file_bytes(path, root).decode("utf-8-sig").replace("\r\n", "\n")
     if not text.startswith("---\n") or "\n---\n" not in text[4:]:
         raise WorkspaceError("Missing YAML frontmatter.")
     header = text[4:].split("\n---\n", 1)[0]
@@ -379,7 +442,9 @@ def validate_root(root, config, state, initializing=False):
                                  config["directories"]["ai_work"] + "/tickets/archive", metadata(config, "reports")})
     if not required_directories.issubset(set(state["directories"])):
         result.append(finding("error", metadata(config, "installed-state.json"), "Required directory inventory was removed."))
-    optional_examples = config["directories"]["knowledge"] + "/examples"
+    knowledge = config["directories"]["knowledge"]
+    optional_examples = knowledge + "/examples"
+    optional_guide = root / optional_examples / "example-guide" / "guide.md"
     def is_example(path):
         return path == optional_examples or path.startswith(optional_examples + "/")
     for directory in state["directories"]:
@@ -405,7 +470,8 @@ def validate_root(root, config, state, initializing=False):
             if owner == "generated" and path != vscode_workspace_path(config) and (b"{{" in data or b"}}" in data):
                 result.append(finding("error", path, "Unresolved generated placeholder."))
             if path.endswith(".md") and owner in ("generated", "user") and "/templates/" not in path:
-                result.extend(markdown_links(below(root, path), root))
+                optional = optional_guide if path == knowledge + "/README.md" else None
+                result.extend(markdown_links(below(root, path), root, optional_example=optional))
         except (WorkspaceError, OSError, UnicodeError, ValueError) as exc:
             result.append(finding("error", path, str(exc)))
     ai = config["directories"]["ai_work"]
