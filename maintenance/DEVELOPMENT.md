@@ -106,7 +106,7 @@ The builder and tests stay in the checkout. Refreshing hashes is deliberate rele
 python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py --output-dir ABSOLUTE_RELEASE_DIRECTORY
 ```
 
-Use an existing absolute directory. The default name is `code-ai-workspace-<version>-macos-pilot.zip`. `--output ABSOLUTE_NEW_ZIP` accepts a custom filename. For development verification, use a directory under `_tmp/`.
+Use an existing absolute directory. The default name is `code-ai-workspace-<version>.zip`. `--output ABSOLUTE_NEW_ZIP` accepts a custom filename. For development verification, use a directory under `_tmp/`.
 
 The builder stages and verifies both output files in a sibling `<ZIP>.incomplete` directory, then creates the final ZIP and checksum using same-filesystem hard links to absent names. The output volume must support hard links. If writing, verification or publication fails, inspect the stage and any final files before retrying. A failure between the two links can leave a verified final ZIP alongside the stage. Compare the staged checksum and archive to the final files before reconciling them, and use a fresh absent output path if the existing files have uncertain provenance.
 
@@ -114,7 +114,7 @@ The archive contains one enclosing `Code-AI-Setup-<version>/` folder: a user REA
 
 Before release, run the read-only check and verify member paths, hashes, executable metadata, checksum and user-document links. Extract the exact candidate and exercise default/custom-name setup, validation, refresh and ticket operations. Move the complete generated tree, remove the extracted installer and repeat daily commands from another working directory. Check the generated inventory. Record the interpreter, platform and compression library when comparing builds byte for byte.
 
-Add a dated entry to the release notes for shipped user-visible changes, newest first. Review the compatibility page against recorded platform checks and update affected workarounds. Verify that the extracted README links to both pages and that they link to each other. Keep installation procedures in the setup guide and detailed test evidence in the validation report.
+Add a dated entry to the release notes for shipped user-visible changes, newest first. Review the platform status at the top of the user README and the compatibility page against recorded platform checks. Update affected workarounds. Verify that the extracted README links to both pages and that they link to each other. Keep installation procedures in the setup guide and detailed test evidence in the validation report.
 
 ## Publish a requested release
 

@@ -5,6 +5,14 @@
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Installation ZIP name and README platform status — 30 November 2026
+
+**Release:** Pending
+
+On the source candidate based on `96c2a8e`, the release builder produced `code-ai-workspace-0.1.24.zip` and a matching `.sha256` sidecar in `_tmp/package-name.jXaZGT/`. Checksum verification passed, and archive inspection confirmed both Start launchers and the platform status near the top of the packaged README with its relocated compatibility link. The published 0.1.24 ZIP checksum still verifies.
+
+All 147 isolated tests passed in 17.546 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. Both the checkout and isolated copy passed the builder's read-only check. Native Windows 11 compatibility remains unverified.
+
 ## Release 0.1.24 — 30 November 2026
 
 Built from the changes through `a299158` plus release preparation and the startup fix below. The release uses design 1.0 and minimum Python 3.12. The verified installation archive is `code-ai-workspace-0.1.24-macos-pilot.zip`, SHA-256 `0547e901fdc6bb98dea9e94673c001cda0033fec8c4fd797c8e9df0eafc862b7`.

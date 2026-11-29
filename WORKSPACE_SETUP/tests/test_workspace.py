@@ -1638,7 +1638,7 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         proc = subprocess.run([sys.executable, '-I', '-S', '-B', str(self.source / 'scripts/build_release.py'),
                                '--output-dir', str(self.work)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        archive = self.work / 'code-ai-workspace-7.8.9-macos-pilot.zip'
+        archive = self.work / 'code-ai-workspace-7.8.9.zip'
         self.assertTrue(archive.is_file())
         self.assertIn(str(archive), proc.stdout)
         manifest = w.load_json(self.source / 'package-manifest.json')
@@ -1650,7 +1650,8 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             self.assertTrue(all(name.startswith('Code-AI-Setup-7.8.9/') for name in packaged.namelist()))
             self.assertIn(b'**Package version:** 7.8.9', packaged.read('Code-AI-Setup-7.8.9/README.md'))
             self.assertNotIn('Code-AI-Setup-7.8.9/WORKSPACE_SETUP/README.md', packaged.namelist())
-        self.assertEqual(Path(str(archive) + '.sha256').read_text().split()[0], w.digest(archive.read_bytes()))
+        self.assertEqual(archive.with_name(archive.name + '.sha256').read_text(),
+                         f'{w.digest(archive.read_bytes())}  {archive.name}\n')
         initializer = module_at('changed_version_initializer', self.source / 'scripts/workspace.py')
         with guard(self.target):
             initializer.initialize(self.source, self.target, self.config)
@@ -1871,7 +1872,7 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             self.assertEqual(builder.main(['--output-dir', str(self.work)]), 0)
         self.assertEqual(reads, [runtime, asset])
         self.assertEqual({path: path.read_bytes() for path in changes}, changes)
-        output = self.work / f'code-ai-workspace-{w.VERSION}-macos-pilot.zip'
+        output = self.work / f'code-ai-workspace-{w.VERSION}.zip'
         prefix = f'Code-AI-Setup-{w.VERSION}/WORKSPACE_SETUP/'
         with zipfile.ZipFile(output) as archive:
             manifest = json.loads(archive.read(prefix + 'package-manifest.json'))

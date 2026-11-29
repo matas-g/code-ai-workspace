@@ -4,11 +4,11 @@ A portable toolkit for working across independent Git repositories in VS Code, w
 
 **Package version:** 0.1.24
 
+**Platform status.** This ZIP includes launchers for macOS and Windows. Testing has focused on macOS, and native Windows 11 compatibility is still unverified. See [compatibility and known limitations](COMPATIBILITY.md).
+
 See the [release notes](RELEASE_NOTES.md) for changes by version.
 
 Code AI Workspace is distributed under the [MIT License](LICENSE).
-
-**Status:** macOS pilot. Read the [compatibility and known limitations](COMPATIBILITY.md) before relying on the workflow.
 
 ## Before you start
 

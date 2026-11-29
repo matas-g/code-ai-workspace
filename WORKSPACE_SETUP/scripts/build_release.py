@@ -374,7 +374,7 @@ def main(argv=None):
             return 0
         output = args.output
         if args.output_dir is not None:
-            output = Path(args.output_dir) / ('code-ai-workspace-' + version + '-macos-pilot.zip')
+            output = Path(args.output_dir) / f'code-ai-workspace-{version}.zip'
         print('Release manifest built for', build(output, sources=sources), 'allowlisted user-package input files.')
         if output is not None:
             print('ZIP:', output)
