@@ -27,7 +27,7 @@ Keep the two repository-root Start launchers byte-identical to their canonical s
 
 ## Maintainer skills
 
-The five project-local skills in `.agents/skills/` support this repository's development process. They are excluded from installation ZIPs and generated workspaces by the release allowlist; a prefix alone is not an exclusion mechanism. See [AGENTS.md](../AGENTS.md#maintainer-skills-and-issue-workflows) for shared rules and skill links.
+The project-local skills in `.agents/skills/` support this repository's development process. The release allowlist keeps them outside installation ZIPs and generated workspaces. See [AGENTS.md](../AGENTS.md#maintainer-skills-and-issue-workflows) for shared rules and skill links.
 
 To explore the source, open a session at the repository root and enter `$caw-chat-onboarding` in Codex or `/caw-chat-onboarding` in GitHub Copilot CLI. Both invoke the same read-only skill.
 
@@ -37,9 +37,10 @@ To explore the source, open a session at the repository root and enter `$caw-cha
 | `$caw-whats-next` | Summarize live open `next` issues briefly and recommend one |
 | `$caw-issue-triage` | Review priorities/scope; apply issue and label changes when requested |
 | `$caw-implement-issue` with an issue number/link | Implement one issue, verify it and update actual evidence |
+| `$caw-implement-issue-and-deploy` with an issue number/link | Implement one issue, commit and push after tests pass, and close it when its acceptance criteria are met |
 | `$caw-do-release` with an optional version | Prepare, verify and package a release, archive the previous ZIP/checksum, commit and push |
 
-For example, ask “Use caw-issue-triage to recommend the next few issues” for a read-only review, or explicitly request the label changes to apply. Use caw-implement-issue for the selected issue rather than automatically consuming the entire `next` queue. Required manual checks keep an issue open until observed; local changes awaiting integration are reported as such. Existing end-user `ca-` skills continue to operate on generated workspaces and local ticket files.
+For example, ask “Use caw-issue-triage to recommend the next few issues” for a read-only review, or explicitly request the label changes to apply. Use `$caw-implement-issue` for implementation with separate integration instructions. Use `$caw-implement-issue-and-deploy ISSUE_NUMBER` to include integration and closure in the same run. Required manual checks keep an issue open until observed. Existing end-user `ca-` skills operate on generated workspaces and local ticket files.
 
 Run `$caw-do-release` for the usual release workflow below, including its commit and push to origin. With no version supplied, use the next patch version unless a newer unreleased product version is already prepared. Use the exact commit subject `Release v<version>`; issue references belong in the body. This workflow uses the tracked ZIP/checksum convention; tags and GitHub Release objects are created only when requested. Creating or editing the skill does not execute a release.
 

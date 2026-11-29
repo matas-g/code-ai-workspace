@@ -1,0 +1,12 @@
+---
+name: caw-implement-issue-and-deploy
+description: Implement one specified Code AI Workspace GitHub issue, run the full test suite, then commit and push the verified changes and close the issue when its acceptance criteria are met. Use when the user asks for implementation and integration in one run.
+---
+
+# Implement and integrate one issue
+
+Follow [caw-implement-issue](../caw-implement-issue/SKILL.md) for issue selection, scoped implementation, verification and evidence. A request to execute this workflow authorizes committing and pushing the selected issue's changes and closing the issue when the gates below pass. Continue without another routine confirmation. Execution-environment approvals and any limits the user supplies still apply. Releases, version bumps, tags and installation ZIP publication require a separate request.
+
+1. **Verify the final candidate.** Run the full isolated package suite and any issue-specific automated checks. Integrate only when all required automated checks pass on the changes to be committed. Record any inapplicable skips. A failure, unrun required check or change to tested inputs requires verification before integration. Record actual results using the base workflow.
+2. **Commit and push.** Confirm `origin` is `matas-g/code-ai-workspace` and the intended integration branch is `main` unless the user specified another. Check the local and live remote branch state. Commit only the verified issue changes and evidence, preserving unrelated staged and working changes. Start the subject with the issue number, for example `#5 Preserve ticket permissions during archive and restore`. Push normally and verify on GitHub that the commit reached the intended branch. Check remote state after an uncertain push before retrying. Reuse a verified issue commit when resuming and preserve incoming commits if the branch has advanced.
+3. **Update and close the issue.** Re-read the live issue and preserve its existing context and labels. Update the checklist with actual results and link the verified integration commit. Close as completed only after the push is verified and all applicable acceptance criteria, including any required manual checks, are met. If a manual check remains after a successful push, record it and leave the issue open. If commit or push is blocked, report what succeeded and leave the issue open. Read back the issue to verify the final state.
