@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.25 — 30 November 2026
+
+- Use a platform-neutral installation ZIP name and explain current platform verification near the top of the packaged README.
+- Record release status separately from validation headings and link included evidence to the release that shipped it. Preserve historical headings' link targets.
+
 ## 0.1.24 — 30 November 2026
 
 - Preserve multiline ticket details and leading punctuation through Copilot ticket initialization ([#8](https://github.com/matas-g/code-ai-workspace/issues/8)).

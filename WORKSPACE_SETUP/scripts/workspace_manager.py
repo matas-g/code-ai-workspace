@@ -16,7 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 import uuid
 
 # Single source for the product version; the maintainer release builder reads it.
-VERSION = "0.1.24"
+VERSION = "0.1.25"
 DESIGN_VERSION = "1.0"
 # Setup and the release manifest use this policy. Tests check the standalone
 # entry points and launchers that must know it before loading this module.

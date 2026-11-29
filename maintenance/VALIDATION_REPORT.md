@@ -1,13 +1,26 @@
 # Validation report — design 1.0
 
 **Last updated:** 30 November 2026<br>
-**Latest published release:** [0.1.24 macOS pilot](#release-0124--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Latest published release:** [0.1.25](#release-0125--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Release 0.1.25 — 30 November 2026
+
+Built from `37036af` plus release preparation. The installation archive is `code-ai-workspace-0.1.25.zip`, SHA-256 `6cd73566e3d6fea3a8a1aedd0975554e85504424afc56041b10733727b81f6fb`. It uses design 1.0 and minimum Python 3.12.
+
+| Check | Result |
+|---|---|
+| Isolated package | All 147 tests passed in 18.285 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. The prepared checkout and byte-identical isolated package passed the builder's read-only check. |
+| Archive and links | Verified the ZIP and sidecar filenames and checksum, all 41 allowlisted members and their metadata, and all 37 manifest hashes. A second build from the tested inputs reproduced both files byte for byte with zlib 1.2.12. Native macOS `ditto` extraction preserved the Start launcher's executable mode. The extracted README includes the Windows verification note and links to the compatibility guide. Checked 35 checkout links, 21 extracted user-document links and 67 generated links in each layout. |
+| Extracted setup and relocation | Canceling default interactive setup kept the destination absent. Approved default and custom setup each created 31 files. After moving both workspaces and retiring the extracted installer path, installed validation, audit, plan-bound refresh, multiline stdin ticket creation, archive and restore passed. Stale refresh plans were refused, ticket contents and POSIX modes were preserved, and validation passed after removing the optional guide. Extracted setup refused Python 3.9.6 and a changed immutable input before creating a target. |
+| Previous artifacts | Archived the 0.1.24 ZIP and sidecar under `_old zips/`. Both matched their original Git blobs and the archived checksum verified. |
+
+Native Windows 11, Python 3.12 execution, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain unverified. Logs, fixtures and the archive verification script are under `_tmp/release-0.1.25.6lGnWR/`.
+
 ## Installation ZIP name and README platform status — 30 November 2026
 
-**Release:** Pending
+**Release:** [0.1.25](#release-0125--30-november-2026) (packaged README and repository builder)
 
 On the source candidate based on `96c2a8e`, the release builder produced `code-ai-workspace-0.1.24.zip` and a matching `.sha256` sidecar in `_tmp/package-name.jXaZGT/`. Checksum verification passed, and archive inspection confirmed both Start launchers and the platform status near the top of the packaged README with its relocated compatibility link. The published 0.1.24 ZIP checksum still verifies.
 

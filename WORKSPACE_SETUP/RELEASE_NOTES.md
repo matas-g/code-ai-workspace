@@ -2,6 +2,10 @@
 
 For supported environments and workarounds that apply to this package, see [compatibility and known limitations](COMPATIBILITY.md).
 
+## 0.1.25 — 30 November 2026
+
+- Download `code-ai-workspace-0.1.25.zip` for either the macOS or Windows launcher. The README inside the ZIP explains that testing has focused on macOS and native Windows 11 compatibility is still unverified.
+
 ## 0.1.24 — 30 November 2026
 
 - Setup and daily tools require a manually installed, approved Python 3.12 or later. This pilot was tested with Python 3.15.0.
