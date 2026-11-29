@@ -28,7 +28,7 @@ Current scope: **macOS pilot**. [#11](https://github.com/matas-g/code-ai-workspa
 | B18 | Deferred: optional skill/context/brief/example improvements; defect-specific text stays with its fix. |
 | B19 | Reconciled: B21 delivered document ownership, settings-default corrections and validation summary. Old refresh-unreleased wording is historical; no named current mismatch remains. Optional navigation/history restructuring deferred. |
 | B20 | Deferred: another IDE only for an actual user need and available installation. |
-| B21 | Completed 31 October 2026: user-only packaging/document separation; [recorded evidence](VALIDATION_REPORT.md#unreleased-user-package-separation--31-october-2026). No new GUI/Copilot/Windows pass or active issue. |
+| B21 | Completed 31 October 2026: user-only packaging/document separation; [recorded evidence](VALIDATION_REPORT.md#user-package-separation--31-october-2026). No new GUI/Copilot/Windows pass or active issue. |
 
 ## Deferred scope
 

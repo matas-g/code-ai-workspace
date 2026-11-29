@@ -62,6 +62,12 @@ The suite writes `.test-sandbox/` only inside that copy. Use the approved interp
 
 Record actual results in the validation report, including command, version/environment, outcome and remaining limits. Record native GUI/Copilot observations only in the manual tracker; automated tests do not close those checks. Preserve historical results and update the owning backlog item.
 
+### Validation report entries
+
+Use a stable heading with the change, issue number when applicable, and verification date. Put `**Release:** Pending` below the heading for a change awaiting a release. Use `**Scope:** Repository-only` for evidence with no planned release association. Record the tested commit or artifact, environment and results in the entry itself.
+
+After the release candidate passes verification, review pending entries against the changes since the previous release and the candidate's contents. For each change included, replace `Pending` with a link to that version's release verification section. Note the scope explicitly for related repository-only changes, such as the release builder. Entries outside this release keep their existing status. Keep headings, links, test dates and evidence intact. Check that each updated release link resolves before staging the release commit.
+
 ### Test write guard
 
 `tests/test_workspace.py` installs a process-wide CPython audit hook. Only the main thread may enter or change `guard(...)`; nested scopes restore the previous scope, including after exceptions. Worker threads share the active scope. Run guarded cases serially and finish worker operations before leaving the scope. The separate initialization-race test runs without this guard.

@@ -31,6 +31,8 @@ Use an existing absolute output directory, normally the repository root. Verify 
 
 After the candidate passes, move the previous ZIP and checksum to `_old zips/` without overwriting archived files or changing their bytes. Keep the new pair at the usual repository-root paths. Existing output destinations are never overwritten: reuse a previous attempt only after verifying its provenance and exact bytes; otherwise report the collision. Record actual final evidence and inspect the complete diff. Keep maintainer files, tests and builder outside delivery; retain launcher mirrors and the release allowlist.
 
+Update the release line for each included validation entry and link it to this release's verification section. Review pending entries against the verified candidate and the release's source changes. Follow the [validation report format](../../../maintenance/DEVELOPMENT.md#validation-report-entries) and check the links before staging.
+
 ## Commit and push
 
 Stage only the intended release changes, new ZIP/checksum and removal of the previous root pair; archived files remain ignored. Inspect both staged and unstaged diffs. The commit subject must be exactly `Release v<version>`, for example `Release v0.1.22`, using the effective product version. Put included issue references and useful validation details in the body; do not add an issue-number prefix to the release subject.

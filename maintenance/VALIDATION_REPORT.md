@@ -1,7 +1,9 @@
 # Validation report — design 1.0
 
 **Last updated:** 30 November 2026<br>
-**Latest published release:** 0.1.24 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Latest published release:** [0.1.24 macOS pilot](#release-0124--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
+
+The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
 ## Release 0.1.24 — 30 November 2026
 
@@ -17,23 +19,39 @@ Built from the changes through `a299158` plus release preparation and the startu
 
 These are command-level checks on the exact 0.1.24 artifact. Targeted [Markdown](MANUAL_TESTS.md#observed-macos-daily-guide-retest--29-november-2026), [ticket capture](MANUAL_TESTS.md#observed-macos-multiline-ticket-retest--29-november-2026) and [Copilot refresh](MANUAL_TESTS.md#observed-macos-refresh-retest--29-november-2026) observations apply to their earlier source candidates. Native Windows, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain pending. Final verification logs and fixtures are under `_tmp/release-0.1.24-final.ceQeEj/`.
 
-## Unreleased multiline ticket input — issue #8 — 29 November 2026
+<a name="unreleased-multiline-ticket-input--issue-8--29-november-2026"></a>
+
+## Multiline ticket input — issue #8 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 On the source candidate based on `d535e98`, both installed ticket entry points passed quote-heavy multiline input through a real POSIX shell. The standard-input path preserved UTF-8, indentation and meaningful trailing newlines. Invalid UTF-8, control characters, conflicting modes and use on archive were refused before ticket writes. Existing argument input and edited-brief preservation passed.
 
 All 146 isolated tests passed in 19.378 seconds, including all seven focused description tests, on macOS 27.2.1 arm64 with Python 3.15.0 and `-I -S -B`. The checkout and identical isolated inputs passed read-only release verification. The [manual tracker](MANUAL_TESTS.md#observed-macos-multiline-ticket-retest--29-november-2026) records the actual Copilot baseline and final default and relocated retests. Logs and fixtures are under `_tmp/issue-8.yBCWNH/`. Native Windows PowerShell transport remains unverified.
 
-## Unreleased validation accuracy — issue #10 — 29 November 2026
+<a name="unreleased-validation-accuracy--issue-10--29-november-2026"></a>
+
+## Validation accuracy — issue #10 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 Reproduced all four cases on `a85b319`: a removed synthetic guide and an inline code example raised missing-link errors, CRLF skill metadata was rejected, and a malformed IPv6 URL aborted audit. In the updated default and custom installed workspaces, `validate --format json` and `audit --format json` reported structural validity after removing the example and converting a skill to CRLF with a UTF-8 BOM. Audit reported the malformed link and continued to the following link. Tests verify that required resources remain strict, raw bytes still determine drift, and audit preserves the workspace JSONC and other files byte for byte.
 
 All 143 tests passed in 17.125 seconds on macOS 27.2.1 arm64 with Python 3.15.0 and `-I -S -B`. The 12 link-related checks and the focused skill metadata case passed separately. The isolated package matched the checkout and both passed read-only release verification. Logs and fixtures are under `_tmp/issue-10.ndrRqG/`.
 
-## Unreleased daily guide reference — issue #9 — 29 November 2026
+<a name="unreleased-daily-guide-reference--issue-9--29-november-2026"></a>
+
+## Daily guide reference — issue #9 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 On the source candidate based on `6a3c69e`, regenerated the manifest and passed read-only release verification. All 140 isolated tests passed in 16.181 seconds on macOS 27.2.1 arm64 with Python 3.15.0. The main workflow and fenced command blocks match the baseline. Nine link checks confirmed the root guide, Copilot guide and daily guide each reach the same optional heading in default, custom and relocated layouts. All three passed installed structural validation. The [manual tracker](MANUAL_TESTS.md#observed-macos-daily-guide-retest--29-november-2026) records the two actual VS Code rendering paths. Fixtures and logs are under `_tmp/issue-9.qD5kUY/`.
 
-## Unreleased checkout byte policy — issue #2 — 29 November 2026
+<a name="unreleased-checkout-byte-policy--issue-2--29-november-2026"></a>
+
+## Checkout byte policy — issue #2 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026) (source checkout policy)
 
 On `709bfaf`, a clone with `core.autocrlf=true` converted LF package inputs and setup refused `COMPATIBILITY.md` before creating the target. The new Git attributes keep LF text and preserve the existing CRLF `.cmd` blobs. A scratch `git add --renormalize .` had no changes. Both Start mirrors matched their canonical sources, and the package manifest bytes and published ZIP checksum matched the baseline.
 
@@ -42,7 +60,11 @@ On `709bfaf`, a clone with `core.autocrlf=true` converted LF package inputs and 
 
 Logs and fixtures are under `_tmp/issue-2.lsH4eq/`. Native Windows execution remains deferred.
 
-## Unreleased release builder verification — issue #13 — 29 November 2026
+<a name="unreleased-release-builder-verification--issue-13--29-november-2026"></a>
+
+## Release builder verification — issue #13 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026) (repository builder)
 
 Implemented [#13](https://github.com/matas-g/code-ai-workspace/issues/13) from `f9a96ac`. On the baseline, changing an asset after its second read produced a successful ZIP whose asset hash differed from the manifest. The regression now exercises an asset edit and a runtime version edit after capture. The ZIP, manifest, README version and automatic filename agree with the captured bytes.
 
@@ -50,9 +72,13 @@ Implemented [#13](https://github.com/matas-g/code-ai-workspace/issues/13) from `
 - Two builds of the same prepared inputs produced identical ZIP and checksum bytes under that interpreter, OS and zlib. The scratch candidate SHA-256 was `210be026ac8b830bca89548e49a29a7b55bafb090acd4a6cd3aa088a9d66bea5`. Its 41 archive members matched the exact inventory, expected timestamps and executable metadata. All 37 manifest hashes matched archive contents and source bytes. Native macOS `ditto` extraction preserved the expected paths, the macOS Start file's `0755` mode and README link targets.
 - The exact extracted candidate initialized default and renamed layouts with 31 generated files each. After both trees were moved and the extracted installer was removed from its original location, installed validation, audit, bound refresh, ticket creation, archive and restore passed from an unrelated working directory. Synthetic repository bytes were preserved.
 
-Logs and scratch candidates are under `_tmp/issue-13-candidate.YOuzuL/` and `_tmp/issue-13-archives.vcaa_oib/`. The rebuild result is scoped to this environment. Native GUI and Windows behavior were outside this verification. The published ZIP and checksum remain the prior 0.1.23 pilot.
+Logs and scratch candidates are under `_tmp/issue-13-candidate.YOuzuL/` and `_tmp/issue-13-archives.vcaa_oib/`. The rebuild result is scoped to this environment. Native GUI and Windows behavior were outside this verification. The published ZIP and checksum during this check were for 0.1.23.
 
-## Unreleased refresh plan approval — issue #6 — 29 November 2026
+<a name="unreleased-refresh-plan-approval--issue-6--29-november-2026"></a>
+
+## Refresh plan approval — issue #6 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 Implemented [#6](https://github.com/matas-g/code-ai-workspace/issues/6) from `80620b3`. On that baseline, a read-only preview listed one new folder, then unbound apply registered it and a second folder added after preview.
 
@@ -60,9 +86,13 @@ Implemented [#6](https://github.com/matas-g/code-ai-workspace/issues/6) from `80
 - The installed CLI refused an old plan after an extra folder appeared and applied a fresh plan with its exact ID. Tests cover changed configuration, state and workspace bytes, changed cleanup options, relocation, custom paths, exact cleanup, no-op results, repository bytes and JSONC settings/comments.
 - An injected folder change immediately after acquiring the lock blocked all persistent writes. A returning enabled folder after registration stopped the workspace phase and reported that registration was already saved. A separate injected state-write failure reported that the workspace folder list was saved. The relocated macOS shell launcher and PTY case passed as part of the refresh suite.
 
-The [manual tracker](MANUAL_TESTS.md#observed-macos-refresh-retest--29-november-2026) records actual Copilot behavior and the native Terminal limitation. Raw automated results are under `_tmp/issue-6-verified.mOxaeB/` and `_tmp/issue-6-candidate.8W1bUf/`. This is source-candidate evidence and the published 0.1.23 package retains its original behavior.
+The [manual tracker](MANUAL_TESTS.md#observed-macos-refresh-retest--29-november-2026) records actual Copilot behavior and the native Terminal limitation. Raw automated results are under `_tmp/issue-6-verified.mOxaeB/` and `_tmp/issue-6-candidate.8W1bUf/`. This retest used a source candidate. The 0.1.23 package predates this change.
 
-## Unreleased installer snapshot — issue #7 — 29 November 2026
+<a name="unreleased-installer-snapshot--issue-7--29-november-2026"></a>
+
+## Installer snapshot — issue #7 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 Implemented [#7](https://github.com/matas-g/code-ai-workspace/issues/7) from `2027147`. On the baseline, a deterministic edit after reading a package SVG for hashing caused direct `init --apply` to install the replacement bytes. The same regression now verifies the original SVG is installed and its hash is recorded in installed state.
 
@@ -70,9 +100,13 @@ Implemented [#7](https://github.com/matas-g/code-ai-workspace/issues/7) from `20
 - Interactive tests removed an asset after preview and verified installation used the previewed bytes. A manifest edit during preview or at confirmation stopped setup before target creation. Edits to default and explicitly selected settings at both prompts left the reviewed configuration in use. Valid pre-launch setting edits still worked without preparing new hashes.
 - The isolated suite also checked read-only preview, concurrent target refusal, incomplete-result retention, manifest integrity, and installed commands after relocation and installer removal. Manifest preparation produced identical source and isolated package inputs. Raw suite results are in `_tmp/issue-7-final.NkJnWm/full-suite.log`.
 
-This evidence covers the source installer and its in-process setup flow. Native launcher GUI and Windows behavior were outside this verification. Release-builder snapshot work remains tracked in #13, and the published 0.1.23 ZIP retains its original installer.
+This evidence covers the source installer and its in-process setup flow. Native launcher GUI and Windows behavior were outside this verification. The separate release-builder snapshot work is tracked in #13. The 0.1.23 ZIP predates the installer change.
 
-## Unreleased ticket transfer permissions — issue #5 — 29 November 2026
+<a name="unreleased-ticket-transfer-permissions--issue-5--29-november-2026"></a>
+
+## Ticket transfer permissions — issue #5 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 Implemented [#5](https://github.com/matas-g/code-ai-workspace/issues/5) from `7418eee`. On macOS 27.2.1 (26B131), arm64, the baseline reproduced a `0700` ticket and attachment directory becoming `0755` and a `0600` attachment becoming `0644` under umask `022`, with the source removed.
 
@@ -80,9 +114,13 @@ Implemented [#5](https://github.com/matas-g/code-ai-workspace/issues/5) from `74
 - Archive and restore preserve ordinary file and directory modes under umasks `000`, `022` and `077`. The tests include read-only files and directories, executable bits, special-bit stripping and an empty `0500` ticket. Binary bytes, no-overwrite behavior and relocated installed commands remain covered.
 - Injected mid-copy and prune failures retained a marked destination under an owner-only root. The mid-copy test observed `0700` directories and a `0600` file at creation. An injected final root-mode failure left a marked, verified destination. A source mode change before cleanup refused pruning.
 
-The permission contract covers ordinary POSIX mode bits. Ownership, ACLs, extended attributes and special mode bits are outside it. Native Windows ACL/inheritance and Copilot GUI behavior were outside these checks. This evidence applies to the source candidate. The published 0.1.23 package retains its original transfer behavior.
+The permission contract covers ordinary POSIX mode bits. Ownership, ACLs, extended attributes and special mode bits are outside it. Native Windows ACL/inheritance and Copilot GUI behavior were outside these checks. These checks used the source candidate. The 0.1.23 package predates the transfer change.
 
-## Unreleased Python 3.12 minimum — issue #11 — 29 November 2026
+<a name="unreleased-python-312-minimum--issue-11--29-november-2026"></a>
+
+## Python 3.12 minimum — issue #11 — 29 November 2026
+
+**Release:** [0.1.24](#release-0124--30-november-2026)
 
 Implemented [#11](https://github.com/matas-g/code-ai-workspace/issues/11) locally from `589f30c`. The runtime owns the minimum, the builder reads it statically into the manifest, and the initializer checks agreement. CLI tests check that the bootstrapping Start script, standalone ticket helper and launcher probes agree with the runtime. Setup requires an approved interpreter that the user installs manually. The setup and compatibility guides explain how to adopt the new toolkit through a fresh install and manual transfer.
 
@@ -109,13 +147,21 @@ Prepared on 19 November 2026 from `48248ba` on macOS 26.6.2 (25G83), arm64. On a
 
 Artifact `code-ai-workspace-0.1.23-macos-pilot.zip` has SHA-256 `16136d9d93638da30772a370e399ece2155b5853e0536f69be4051d5d4d05804`. Suite logs, verification script and artifact results are under `_tmp/release-0.1.23/`.
 
-## Unreleased release notes and compatibility split — 19 November 2026
+<a name="unreleased-release-notes-and-compatibility-split--19-november-2026"></a>
+
+## Release notes and compatibility split — 19 November 2026
+
+**Release:** [0.1.23](#release-verification--0123)
 
 All 120 tests passed on macOS arm64 with Python 3.15.0 using an isolated copy of the 0.1.22 development sources. The archive test checked links from the relocated README to both guides and their links to each other.
 
 The candidate in `_tmp/compatibility-docs.y0l67C/` passed CRC and SHA-256 verification. After extraction, both documents matched their source bytes and manifest digests. All local links and heading fragments in the enclosing README, setup guide, release notes and compatibility page resolved offline.
 
-## Unreleased MIT license packaging — 19 November 2026
+<a name="unreleased-mit-license-packaging--19-november-2026"></a>
+
+## MIT license packaging — 19 November 2026
+
+**Release:** [0.1.23](#release-verification--0123)
 
 On macOS 26.6.2 arm64 with Python 3.15.0 and `-I -S -B`, all 120 tests passed in an isolated copy of the 0.1.22 development sources. The installer-removal test compared installed license bytes in both default and renamed workspaces after relocation.
 
@@ -129,7 +175,11 @@ Python 3.15.0 with `-I -S -B` verified all 93 archive members, CRC, byte preserv
 
 Evidence: `_tmp/test-data-single-zip.s_3ttl9m/archive.json` and `_tmp/test-data-overlay/run.84whnq4v/verification.json`, refresh transcripts and reports. Product/package/release files are unchanged.
 
-## Unreleased overview Git naming guidance — 1 November 2026
+<a name="unreleased-overview-git-naming-guidance--1-november-2026"></a>
+
+## Overview Git naming guidance — 1 November 2026
+
+**Release:** [0.1.23](#release-verification--0123)
 
 Added editable branch-name and commit-message defaults, ticket/no-ticket examples and a repository-specific exception table to the overview template. Shared orientation directs agents to these rules and applicable repository guidance; company/repository requirements take precedence over defaults. Copilot preparation guidance and the canonical design are aligned. This is formatting guidance, not a Git-operation implementation or authorization.
 
@@ -166,7 +216,11 @@ The [manual tracker](MANUAL_TESTS.md#observed-macos-session--1-november-2026-sou
 
 These are scoped source/manual observations, not a new release or a full skill/platform qualification. Incomplete-state UI refusals occurred before helper execution; the prior automated CLI/fault/termination results remain separate. Operator file/hash checks confirmed default/custom lifecycle preservation, unchanged incomplete-state bytes through refusals, preserved brief/plan after reconciliation, and no leftover creation metadata after successful retry. Scratch evidence is under `_tmp/manual-issue4-20261101/`; the durable result is in the manual tracker. Source/package/manifest/version/launchers and published ZIP/checksum retain baseline bytes, as do VS Code user settings. Final checks passed 45 related local links/anchors, preservation of all 59 other tracked files and `git diff --check`. No product-suite rerun was needed for evidence-only edits. No release, version change, staging, commit or push was performed. Existing unrelated failures and Windows/manual gaps remain at their recorded scope; #1 introduced no product manual retest.
 
-## Unreleased release-workflow skill — 1 November 2026
+<a name="unreleased-release-workflow-skill--1-november-2026"></a>
+
+## Release-workflow skill — 1 November 2026
+
+**Release:** [0.1.22](#release-verification--0122) (repository skill)
 
 Added [caw-do-release](../.agents/skills/caw-do-release/SKILL.md) against clean baseline `225131b`. It follows the existing release process through preparation, isolated verification, ZIP/checksum checks, previous-artifact archival, an exact `Release v<version>` commit subject and a verified push. With no version supplied, it uses a prepared newer product version or the next patch version. It preserves unrelated changes, records real evidence and limitations, and distinguishes executing a release from creating/editing the skill. Contributor/development discovery tables, release authorization and release-commit conventions are aligned; issue references go in the release commit body. No release was executed while creating this skill.
 
@@ -178,7 +232,11 @@ Checks on macOS 26.6.2 arm64 with Python 3.15.0:
 
 Scratch validation is under `_tmp/caw-do-release/`. The new skill has only `SKILL.md`; no runtime helper, dependency, UI metadata or shipped skill was added. Skill creation changes are local and uncommitted; no release, version change, staging, commit or push was performed. Native invocation and a future end-to-end execution remain unobserved; existing manual qualifications are unchanged.
 
-## Unreleased ticket creation recovery — issue #4 — 1 November 2026
+<a name="unreleased-ticket-creation-recovery--issue-4--1-november-2026"></a>
+
+## Ticket creation recovery — issue #4 — 1 November 2026
+
+**Release:** [0.1.22](#release-verification--0122)
 
 Implemented [#4](https://github.com/matas-g/code-ai-workspace/issues/4) locally against clean baseline `311b3e3`. A synthetic nine-byte final-brief write followed by an error reproduced the original defect: retry returned `already-present` with brief bytes `# ABC-123`. The isolated baseline package, reproduction and JSON output are under `_tmp/issue-4/baseline/`, `baseline.py` and `baseline.json`; no real ticket data was used.
 
@@ -214,7 +272,7 @@ At the local verification checkpoint, no release ZIP, version change, commit or 
 
 ## Release verification — 0.1.21
 
-Prepared on 1 November 2026 on macOS 26.6.2 arm64, after integrating and pushing [test-guard fix e7c37a0](https://github.com/matas-g/code-ai-workspace/commit/e7c37a0026da6a1aa359879ecfc2d4f1b073b1e3) to main. [Issue #1](https://github.com/matas-g/code-ai-workspace/issues/1) is closed as completed, with the acceptance checklist and published evidence verified. The earlier unreleased entries below preserve the state and evidence at the time of those checks.
+Prepared on 1 November 2026 on macOS 26.6.2 arm64, after integrating and pushing [test-guard fix e7c37a0](https://github.com/matas-g/code-ai-workspace/commit/e7c37a0026da6a1aa359879ecfc2d4f1b073b1e3) to main. [Issue #1](https://github.com/matas-g/code-ai-workspace/issues/1) is closed as completed, with the acceptance checklist and published evidence verified. The development entries below preserve the state and evidence at the time of those checks.
 
 This is a maintenance pilot with updated product version, user README, manifest and concise release notes. The test guard and maintainer skills stay outside the installation ZIP. Daily behavior, generated layout, design 1.0 and configuration/manifest/state schema 1 are unchanged; existing workspaces are not automatically upgraded. Python 3.9+ remains the current minimum; the approved Python-policy implementation is separate work in #11.
 
@@ -241,7 +299,11 @@ Source preparation and the final artifact used `python3 -I -S -B WORKSPACE_SETUP
 
 Synthetic fixtures only. No software installation, authentication or global-setting change was performed. Native GUI/VS Code/Copilot/Windows and first-use checks remain at their previously recorded scope; no new manual result is claimed. Other open runtime/AI/parser issues remain unresolved. Historical versioned evidence below is unchanged.
 
-## Unreleased test write guard — issue #1 — 1 November 2026
+<a name="unreleased-test-write-guard--issue-1--1-november-2026"></a>
+
+## Test write guard — issue #1 — 1 November 2026
+
+**Release:** [0.1.21](#release-verification--0121) (repository tests)
 
 Implemented [#1](https://github.com/matas-g/code-ai-workspace/issues/1) locally against clean baseline `85dc48f`. Before editing, both original synthetic audit events were accepted: `scope/../outside` as a write path and an outside symlink destination with an in-scope target. These reproductions emitted events only; they did not attempt real outside writes. Baseline evidence: `_tmp/issue-1/baseline.json`.
 
@@ -271,7 +333,11 @@ Full logs are `_tmp/issue-1/suite-python315.log` and `_tmp/issue-1/suite-python3
 
 The process-wide hook is instrumentation rather than an OS sandbox: native calls, captured API aliases, unaudited existing-handle writes, existing hard-link aliases and filesystem replacement races remain outside its guarantees. Independent production checks/sentinels remain necessary. No native GUI/VS Code/Copilot/Windows result is claimed or needed for this test-only fix; other issues and historical evidence retain their original scope.
 
-## Unreleased maintainer skills — 1 November 2026
+<a name="unreleased-maintainer-skills--1-november-2026"></a>
+
+## Maintainer skills — 1 November 2026
+
+**Release:** [0.1.21](#release-verification--0121) (repository skills)
 
 Renamed ca-code-ai-onboarding to caw-chat-onboarding, preserving its full-read behavior and exclusions. Added caw-whats-next (read-only issue shortlist), caw-issue-triage (requested queue/label maintenance), and caw-implement-issue (one issue through implementation, verification and evidence). All four live in repository `.agents/skills/`; shipped payload skills keep `ca-`. Updated contributor/development/design namespace rules and current technical-plan wording. Historical namespace/manual/release evidence retains its original scope.
 
@@ -337,7 +403,11 @@ Later the same day, the owner clarified that tracking must suit one maintainer w
 
 This is a maintainer-document change only. No product suite, release build or native IDE/Terminal/Windows run was performed; no product source, manifest, artifact or manual-test outcome was changed. The earlier evidence below retains its original scope.
 
-## Unreleased user-package separation — 31 October 2026
+<a name="unreleased-user-package-separation--31-october-2026"></a>
+
+## User-package separation — 31 October 2026
+
+**Release:** [0.1.20](#release-verification--0120)
 
 Moved the single canonical design, full validation history and changelog into maintenance/. Removed the root design mirror and release-to-repository README synchronization. The independent repository README links to contributor material; the canonical user README is emitted once at the ZIP root. User setup/release notes contain no maintenance links. Tests and the builder remain repository tools under WORKSPACE_SETUP/ but are excluded from the installation inventory. Daily runtime/payload files and the generated 30-file layout are unchanged. The obsolete --sync-project-docs option is removed.
 
@@ -372,7 +442,11 @@ The dated material below preserves its original artifact, command, path and veri
 **Date:** 30 October 2026<br>
 **Status:** macOS pilot. Copilot orientation inclusion across roots/modes, native Windows and physical GUI behavior remain manual checks.
 
-## Unreleased maintainer-document organization — 31 October 2026
+<a name="unreleased-maintainer-document-organization--31-october-2026"></a>
+
+## Maintainer-document organization — 31 October 2026
+
+**Release:** [0.1.20](#release-verification--0120) (repository documentation)
 
 Moved the backlog, technical improvement plan and manual-test tracker into the repository-root `maintenance/` directory. Updated relative links, contributor navigation, the design's tracker-location contract and the project-local onboarding skill references. Historical test results and their dates/version scope are preserved.
 
@@ -396,7 +470,11 @@ The superseded 0.1.18 ZIP/checksum are archived without overwriting existing fil
 
 Known reliability limitations from the existing implementation review remain unresolved: checkout line-ending sensitivity, interrupted ticket-creation detection, restrictive permission preservation during ticket transfers, binding apply to a prior preview, consistent snapshots of verified source bytes, Markdown/frontmatter parsing limits and test-guard coverage. These were not fixed or re-reproduced for this packaging release; passing the existing suite does not establish their absence. The maintainer improvement plan retains the original evidence and proposed work.
 
-## Unreleased verification — default VS Code workspace name
+<a name="unreleased-verification--default-vs-code-workspace-name"></a>
+
+## Verification — default VS Code workspace name
+
+**Release:** [0.1.19](#release-verification--0119)
 
 On 30 October 2026, the default `vscode_workspace_name` changed from `Development` to `Code-AI` in shipped settings, the default configuration example and the omitted-setting fallback. Setup text, current guides/design and existing behavioral checks use `Code-AI.code-workspace`. Explicit custom names, including `Development`, remain supported; existing installations are not renamed.
 
@@ -418,9 +496,13 @@ Prepared on 29 October 2026 on macOS 26.6.2, Apple Silicon. This release include
 
 Packaged workflow command: `python3 -I -S -B _tmp/release-0.1.18/check_release.py _tmp/release-0.1.18/extracted/Code-AI-Setup-0.1.18/WORKSPACE_SETUP -packaged`. Results are `_tmp/release-0.1.18/verification.json` and `_tmp/release-0.1.18/archive-verification.json`. The superseded 0.1.17 ZIP/checksum are archived without overwriting existing files.
 
-Native Windows, physical GUI behavior, first-use readability and actual Copilot instruction/skill execution remain manual checks. Pending tracker entries now identify 0.1.18; no manual result was marked passed. The pre-release entries below retain their original dates, version scope and statements about artifacts available at that time; “unreleased” there describes their development-stage status.
+Native Windows, physical GUI behavior, first-use readability and actual Copilot instruction/skill execution remain manual checks. Pending tracker entries now identify 0.1.18; no manual result was marked passed. The development entries below retain their original dates, version scope and statements about artifacts available at the time.
 
-## Unreleased documentation verification — complete Copilot onboarding
+<a name="unreleased-documentation-verification--complete-copilot-onboarding"></a>
+
+## Documentation verification — complete Copilot onboarding
+
+**Release:** [0.1.18](#release-verification--0118)
 
 On 29 October 2026, the quick setup was extended through prerequisites, creation, repository population, refresh, opening VS Code, verified overview/reference-map context, orientation review, a basic context/ticket/audit check and the first daily task. Links identify packaged templates and direct users to their generated copies. Orientation editing is optional; unavailable features have explicit fallback checks. Extended maintainer checks remain separate. The mixed manual-completion table was replaced with focused prerequisites, optional follow-up and conditional troubleshooting. The landing/generated READMEs and design section 14.1 now use the same handoff; runtime behavior and schemas are unchanged.
 
@@ -428,7 +510,11 @@ Fresh default/custom-name installations each passed **62 local file/section link
 
 The linked official [instruction](https://code.visualstudio.com/docs/agent-customization/custom-instructions) and [skill](https://code.visualstudio.com/docs/agent-customization/agent-skills) references were rechecked on 29 October 2026. No IDE/Copilot session was exercised; these checks do not certify onboarding usability, automatic loading or skill execution by Copilot. DOC-05 remains pending on both platforms. The behavioral suite was not rerun for this documentation-only change; prior results below retain their original scope. No new delivery ZIP or product/design version change was made.
 
-## Unreleased documentation verification — guide organization
+<a name="unreleased-documentation-verification--guide-organization"></a>
+
+## Documentation verification — guide organization
+
+**Release:** [0.1.18](#release-verification--0118)
 
 Reviewed the current implementation and project documents, excluding release ZIPs, machine metadata and the `_tmp`/`_old zips` development folders. The landing README retains the project overview and quick start; SETUP_GUIDE.md owns installation/settings/troubleshooting; the generated root README owns folder management, refresh choices and recovery; DAILY_WORK.md owns ticket/review/audit workflows and the optional Python reference; COPILOT_GUIDE.md owns context preparation, discovery and fallback. Knowledge guides retain their separate note-authoring purpose. The comprehensive design and historical evidence are preserved.
 
@@ -440,7 +526,11 @@ On 28 October 2026, **98 behavioral tests passed** on Python 3.9.6 and Python 3.
 
 Default and custom-name installations each passed **56 local file/section links**, all **six daily Python examples**, manual archive followed by command restore with unchanged brief contents, JSON validation/audit and explicit report saving. Static project/package documentation passed **32 local file/section links**. The 43 source hashes and root README/design mirrors match; results are `_tmp/guide-coherence/verification.json`. These automated checks do not certify rendered usability or IDE discovery. DOC-04 remains pending on both platforms; prior manual results are unchanged. No new delivery ZIP or version change was made; the released archive below retains its original contents.
 
-## Unreleased verification — repository landing README
+<a name="unreleased-verification--repository-landing-readme"></a>
+
+## Verification — repository landing README
+
+**Release:** [0.1.18](#release-verification--0118)
 
 The shared repository/release README now explains capabilities, prerequisites, a five-step quick start, generated layout, scope/portability, help and contribution entry points. Repository population and manual refresh precede opening VS Code. The setup guide follows the same sequence. The structure follows [GitHub's README guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), checked on 28 October 2026. The builder relocates package-relative Markdown links for the root copy, including fragments, while preserving external URLs and same-document anchors.
 
@@ -448,13 +538,21 @@ On 28 October 2026, **98 behavioral tests passed** on Python 3.9.6 and Python 3.
 
 Additional checks passed all 12 local file/section links in each of the repository, package, extracted-root and extracted-package README copies. A 47-file test archive initialized default/custom-name trees; synthetic repository folders in all three groups, followed by approved interactive refresh, produced the expected five VS Code roots and successful validation. Results are `_tmp/readme-landing/navigation-checks.json`. These checks do not open VS Code or certify usability; DOC-03 remains pending on both platforms. No new delivery ZIP was created, and the existing release archive/version remain unchanged.
 
-## Unreleased documentation verification — daily workflow
+<a name="unreleased-documentation-verification--daily-workflow"></a>
+
+## Documentation verification — daily workflow
+
+**Release:** [0.1.18](#release-verification--0118)
 
 DAILY_WORK.md now leads with Copilot skills and refresh launchers, with all manual Python examples in a collapsed optional reference at the bottom. The guide is 633 words, down from 825 (about 23% shorter). Baseline capture, initial manual refresh, preservation and recovery guidance remain included.
 
 Read-only default/custom-name plans each verified 44 local links/anchors across the guides, orientation and refresh skill, and parsed all six Python examples against the current CLI. Checks also confirmed terminal examples appear only in the final disclosure, source hashes match and design copies are synchronized. Results are recorded in `_tmp/daily-work-focus/verification.json`. Runtime behavior is unchanged; the behavioral suite was not rerun for this documentation edit. Actual rendering and first-use readability remain pending under DOC-02 in MANUAL_TESTS.md. No new release ZIP was created.
 
-## Unreleased development verification — refresh skill
+<a name="unreleased-development-verification--refresh-skill"></a>
+
+## Development verification — refresh skill
+
+**Release:** [0.1.18](#release-verification--0118)
 
 The new explicit ca-workspace-refresh skill delegates to the existing noninteractive refresh tool. It previews changes, requests approval, repeats the preview before applying, retains missing registrations unless cleanup is explicitly requested, and applies as its final tool action. Guides recommend the manual launcher before first opening the VS Code workspace and explain possible Copilot interruption during later updates. No refresh algorithm, configuration schema or automatic upgrade behavior changes.
 
@@ -466,7 +564,11 @@ Final read-only default/custom-name plans each passed 44 local file/section link
 
 The generic Codex skill validator could not run because its local PyYAML dependency is unavailable. The actual Copilot frontmatter was checked with the framework's strict metadata validator; no dependency was installed. Automated checks do not execute Copilot or prove its approval behavior. SKILL-05 in MANUAL_TESTS.md remains pending on both platforms for discovery, approval/reapproval, first-root changes, interruption and launcher recovery. No new delivery ZIP was created; version and released archive remain unchanged.
 
-## Unreleased development verification — centralized release versioning
+<a name="unreleased-development-verification--centralized-release-versioning"></a>
+
+## Development verification — centralized release versioning
+
+**Release:** [0.1.18](#release-verification--0118) (repository builder)
 
 On 28 October 2026, **97 behavioral tests passed** on Python 3.9.6 and Python 3.15.0, run serially against an isolated source copy. Commands: `/usr/bin/python3 -I -S -B _tmp/release-versioning/verification/WORKSPACE_SETUP/tests/test_workspace.py` and `python3 -I -S -B _tmp/release-versioning/verification/WORKSPACE_SETUP/tests/test_workspace.py`. Logs are `_tmp/release-versioning/python39-tests.log` and `_tmp/release-versioning/python315-tests.log`.
 
