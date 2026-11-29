@@ -16,7 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 import uuid
 
 # Single source for the product version; the maintainer release builder reads it.
-VERSION = "0.1.23"
+VERSION = "0.1.24"
 DESIGN_VERSION = "1.0"
 # Setup and the release manifest use this policy. Tests check the standalone
 # entry points and launchers that must know it before loading this module.
@@ -35,7 +35,7 @@ RESERVED = re.compile(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$", re.I)
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,63}\Z")
 TOKEN = re.compile(r"\{\{([a-z_]+)\}\}")
 MARKDOWN_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
-MARKDOWN_LINK = re.compile(
+MARKDOWN_LINK = (
     r"(?<![\\\[])\[[^\[\]\n]*\]\([ \t]*+"
     r"(?P<target><[^<>\x00\\\n]*>|(?:[^ \t()<>\x00\\\n]|\([^ \t()<>\x00\\\n]*\))*+)"
     r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\)"""
@@ -383,8 +383,10 @@ def markdown_links(path, root, severity="error", *, optional_example=None):
     if path.stat().st_size > 1024 * 1024:
         return [finding("warning", relative_path, "Document exceeds 1 MiB; link inspection skipped.")]
     text = file_bytes(path, root).decode("utf-8")
+    # Defer possessive regex compilation so older interpreters reach the CLI version check.
+    link_pattern = re.compile(MARKDOWN_LINK)
     for paragraph in markdown_paragraphs(text):
-        for link in MARKDOWN_LINK.finditer(mask_inline_code(paragraph)):
+        for link in link_pattern.finditer(mask_inline_code(paragraph)):
             target = link["target"]
             if target.startswith("<"):
                 target = target[1:-1]

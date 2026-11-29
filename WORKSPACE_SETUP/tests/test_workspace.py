@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import stat
@@ -3165,6 +3166,22 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
                         main(['--help'])
                     self.assertEqual(result.exception.code, 0)
                     self.assertIn(requirement, output.getvalue())
+
+    def test_direct_setup_reports_python_minimum_before_compiling_link_pattern(self):
+        compile_pattern = re.compile
+
+        def legacy_compile(pattern, flags=0):
+            if isinstance(pattern, str) and '*+' in pattern:
+                raise re.error('multiple repeat')
+            return compile_pattern(pattern, flags)
+
+        with (guard('readonly'), patch.object(sys, 'version_info', (3, 9, 6)),
+              patch.object(re, 'compile', side_effect=legacy_compile), redirect_stderr(io.StringIO()) as error):
+            initializer = module_at('setup_with_legacy_regex', self.source / 'scripts/workspace.py')
+            code = initializer.main(['init', '--apply', '--target', str(self.target)])
+        self.assertEqual(code, 2)
+        self.assertIn('Python ' + w.runtime.MINIMUM_PYTHON_TEXT + '+ is required', error.getvalue())
+        self.assertFalse(self.target.exists())
 
     def test_launcher_python_minimum_matches_manifest_and_runtime(self):
         minimum = w.runtime.MINIMUM_PYTHON

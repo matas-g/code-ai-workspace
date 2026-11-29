@@ -2,6 +2,16 @@
 
 For supported environments and workarounds that apply to this package, see [compatibility and known limitations](COMPATIBILITY.md).
 
+## 0.1.24 — 30 November 2026
+
+- Setup and daily tools require a manually installed, approved Python 3.12 or later. This pilot was tested with Python 3.15.0.
+- Interactive setup installs the files and settings verified for its preview. Git checkout settings preserve the reviewed file bytes for source installs.
+- Copilot refresh applies the approved repository changes. If the plan changes, approve a fresh preview. The skill gives the actual launcher path for recovery if refreshing interrupts chat.
+- Copilot ticket creation preserves multiline details and punctuation. An edited brief is preserved on repeat, and ticket archive and restore preserve ordinary POSIX permission bits.
+- The optional Python commands render as standard Markdown in the generated daily guide. Validation handles removal of the synthetic knowledge guide, skips code examples when checking links, reports malformed URLs individually, and reads CRLF skill metadata.
+
+To adopt this release from an existing workspace, arrange an approved interpreter, initialize a fresh directory and transfer approved content manually. See the [setup guide](SETUP_GUIDE.md#troubleshooting-and-verification-limits).
+
 ## 0.1.23 — 19 November 2026
 
 - New workspaces include editable branch-name and commit-message examples in the project overview. Use the overview to record conventions for each repository.

@@ -1,7 +1,21 @@
 # Validation report — design 1.0
 
-**Last updated:** 29 November 2026<br>
-**Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Last updated:** 30 November 2026<br>
+**Latest published release:** 0.1.24 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
+
+## Release 0.1.24 — 30 November 2026
+
+Built from the changes through `a299158` plus release preparation and the startup fix below. The release uses design 1.0 and minimum Python 3.12. The verified installation archive is `code-ai-workspace-0.1.24-macos-pilot.zip`, SHA-256 `0547e901fdc6bb98dea9e94673c001cda0033fec8c4fd797c8e9df0eafc862b7`.
+
+| Check | Result |
+|---|---|
+| Isolated package | All 147 tests passed in 18.105 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. Four minimum-version tests passed separately. Reviewed and isolated package bytes matched, including the prepared manifest. Both copies passed the builder's read-only check. |
+| Unsupported interpreter and altered inputs | The first extracted candidate exposed a regex compilation error on Python 3.9.6 before direct setup could print the minimum requirement. Compilation now happens during validation. On the rebuilt candidate, extracted setup printed the requirement and exited before creating the target. The source interactive entry point, daily CLI and builder also refused Python 3.9.6. An immutable edit to the extracted installer was rejected before target creation. Native Python 3.12 execution remains unverified. |
+| Archive and links | Verified all 41 ZIP members, their bytes and metadata, and all 37 manifest hashes. Both Start launchers match their canonical sources, and native macOS `ditto` extraction preserved the macOS Start executable mode. A separate build from the isolated tested inputs produced identical ZIP and checksum bytes with zlib 1.2.12 in this environment. Checked 35 local checkout links, 21 extracted user-document links and 67 generated links in each layout, including heading targets. |
+| Extracted installation and relocation | Default interactive setup preview cancellation kept the destination absent. Approved default setup and direct custom setup each generated 31 files. After moving both trees and removing the installer from its original path, validation, audit, approved refresh, literal stdin ticket creation, archive and restore passed from an unrelated directory. A stale refresh plan was refused with the three affected files unchanged. Ticket contents and restrictive POSIX modes survived transfers. Validation passed after removal of the optional guide. |
+| Prior artifacts | Archived the 0.1.23 ZIP and checksum locally under `_old zips/`. Both matched their tracked Git blobs and the archived checksum verified. |
+
+These are command-level checks on the exact 0.1.24 artifact. Targeted [Markdown](MANUAL_TESTS.md#observed-macos-daily-guide-retest--29-november-2026), [ticket capture](MANUAL_TESTS.md#observed-macos-multiline-ticket-retest--29-november-2026) and [Copilot refresh](MANUAL_TESTS.md#observed-macos-refresh-retest--29-november-2026) observations apply to their earlier source candidates. Native Windows, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain pending. Final verification logs and fixtures are under `_tmp/release-0.1.24-final.ceQeEj/`.
 
 ## Unreleased multiline ticket input — issue #8 — 29 November 2026
 
