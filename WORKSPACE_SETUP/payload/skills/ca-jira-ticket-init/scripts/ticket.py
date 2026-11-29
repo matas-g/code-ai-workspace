@@ -252,7 +252,7 @@ def render_template(text, filename, ticket_id, description):
     return text
 
 
-def perform(action, ticket_id, optional="", script=None, description=None):
+def perform(action, ticket_id, optional="", script=None, description=None, *, description_stdin=False):
     script = Path(script or __file__).absolute()
     safe(script)
     if script.parent.name != "scripts" or script.parents[1].name != "ca-jira-ticket-init" or script.parents[2].name != "skills" or script.parents[3].name != ".github":
@@ -279,6 +279,16 @@ def perform(action, ticket_id, optional="", script=None, description=None):
         raise TicketError("--with accepts unique comma-separated plan,review,notes,files.", 2)
     if action not in ("create", "archive", "restore") or (action != "create" and chosen):
         raise TicketError("Optional resources apply only to create.", 2)
+    if description_stdin:
+        if action != "create":
+            raise TicketError("--description-stdin applies only to create.", 2)
+        if description is not None:
+            raise TicketError("Choose --description or --description-stdin.", 2)
+        try:
+            # The final LF frames the payload, as in a quoted shell here-document.
+            description = sys.stdin.buffer.read().removesuffix(b"\n").decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise TicketError("Standard input must contain a UTF-8 description.", 2) from exc
     if description is not None:
         if action != "create":
             raise TicketError("--description applies only to create.", 2)
@@ -370,10 +380,15 @@ def main(argv=None):
     parser.add_argument("action", choices=("create", "archive", "restore"))
     parser.add_argument("id")
     parser.add_argument("--with", dest="optional", default="")
-    parser.add_argument("--description", help="Initial user-supplied details for a new brief; create only")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--description", help="Initial user-supplied details for a new brief; create only")
+    source.add_argument("--description-stdin", action="store_true",
+                        help="Read UTF-8 details through EOF, removing one final LF if present; create only")
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(perform(args.action, args.id, args.optional, description=args.description), indent=2))
+        result = perform(args.action, args.id, args.optional, description=args.description,
+                         description_stdin=args.description_stdin)
+        print(json.dumps(result, indent=2))
         return 0
     except (TicketError, OSError, UnicodeError) as exc:
         print("Error: " + str(exc), file=sys.stderr)

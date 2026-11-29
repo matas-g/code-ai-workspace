@@ -438,7 +438,7 @@ workspace.py init [--target ABSOLUTE_NEW_PATH] [--config FILE] --apply
 workspace_manager.py validate [--format text|json]
 workspace_manager.py audit [--format text|json] [--save-report RELATIVE_PATH]
 workspace_manager.py refresh [--apply [--expected-plan PLAN_ID] | --interactive] [--remove-missing]
-workspace_manager.py ticket create ID [--description TEXT] [--with plan,review,notes,files]
+workspace_manager.py ticket create ID [--description TEXT | --description-stdin] [--with plan,review,notes,files]
 workspace_manager.py ticket archive ID
 workspace_manager.py ticket restore ID
 workspace_manager.py --version
@@ -455,6 +455,7 @@ Human-readable validation/audit reports share the Start/refresh terminal formatt
 - Skill metadata accepts LF and CRLF with an optional leading UTF-8 BOM. Baseline hashes still use the file's original bytes.
 - `refresh` without flags is a read-only discovery/workspace preview. --interactive prompts separately for registration and workspace edits; --remove-missing previews configuration-only cleanup (or applies with --apply).
 - The ticket commands delegate to the installed ticket script with an in-process function call or standard-library import; do not shell out. The skill's script is the one authoritative ticket implementation.
+- Both ticket entry points accept one literal description argument or UTF-8 on standard input. The stdin form reads through EOF and removes one final LF if present to support a quoted here-document. Description options apply only to creation, before any ticket writes.
 - The ticket script is independently executable and derives AI working paths from its own installation location. It may share only standard-library dependencies; its templates remain beside its skill.
 
 Interactive-only code `4` means initial settings declined (wrappers exit cleanly immediately). Exit codes: `0` success (warnings/pending manual steps may remain), `1` validation/integrity/operation failure, `2` invalid arguments/configuration or existing-target refusal, `3` incomplete initialization caused by a filesystem/runtime error. Return useful machine-readable statuses when `--format json` is chosen.

@@ -943,7 +943,10 @@ def build_parser():
     ticket.add_argument("action", choices=("create", "archive", "restore"))
     ticket.add_argument("id")
     ticket.add_argument("--with", dest="optional", default="")
-    ticket.add_argument("--description", help="Initial user-supplied details for a new brief; create only")
+    source = ticket.add_mutually_exclusive_group()
+    source.add_argument("--description", help="Initial user-supplied details for a new brief; create only")
+    source.add_argument("--description-stdin", action="store_true",
+                        help="Read UTF-8 details through EOF, removing one final LF if present; create only")
     return parser
 
 
@@ -960,7 +963,8 @@ def execute(args, ai_root=None):
         spec.loader.exec_module(module)
         try:
             return module.perform(args.action, args.id, args.optional, script=path,
-                                  description=getattr(args, "description", None)), 0
+                                  description=getattr(args, "description", None),
+                                  description_stdin=getattr(args, "description_stdin", False)), 0
         except module.TicketError as exc:
             raise WorkspaceError(str(exc), exc.code) from exc
     findings = audit_root(root, config, state) if args.command == "audit" else validate_root(root, config, state)

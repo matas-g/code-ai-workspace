@@ -10,7 +10,7 @@ Use **Copilot skills** for the workflows below, or the [optional Python commands
    /ca-jira-ticket-init A-111 - add a Python greeting
    ```
 
-   Replace `A-111` with your ID. Complete requirements and acceptance criteria in `tickets/active/A-111/brief.md`. Tickets are local; Jira is not queried or updated.
+   Replace `A-111` with your ID. To supply multiple lines, paste the text after one ` - ` separator with its original line breaks. Complete requirements and acceptance criteria in `tickets/active/A-111/brief.md`. Tickets are local; Jira is not queried or updated.
 
 2. **Record baselines before editing code.** Init leaves them unfilled. Ask the agent:
 
@@ -101,5 +101,7 @@ python3 -I -S -B tools/workspace_manager.py refresh --interactive
 ```
 
 Replace the example ID/description with yours. For optional resources, add `--with plan,review,notes,files` to creation, listing only what you need. Use `--format json` with validate/audit, or `audit --save-report check.json` to save under `.framework/reports/`. Subcommand `--help` lists other options.
+
+For multiline descriptions, `ticket create` also accepts `--description-stdin`. See the [ticket init skill](.github/skills/ca-jira-ticket-init/SKILL.md) for the macOS example.
 
 For a noninteractive refresh, run `refresh` for a preview, then `refresh --apply --expected-plan PLAN_ID` with the returned `plan_id` and the same options. `refresh --apply` alone applies the current plan computed by that invocation.

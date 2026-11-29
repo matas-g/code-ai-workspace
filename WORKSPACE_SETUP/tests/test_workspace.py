@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import stat
 import subprocess
@@ -935,6 +936,84 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertIn('Initial details supplied by user (not yet refined):', brief)
         self.assertIn('## Acceptance criteria\n\nNot yet recorded.', brief)
         self.assertEqual({p.name for p in (self.target / 'AI_WORK/tickets/active/A-111').iterdir()}, {'brief.md'})
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX shell argument transport')
+    def test_ticket_description_survives_shell_transport_after_relocation(self):
+        config = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        root = self.init(config=config)
+        moved = self.work / "Relocated user's workspace"
+        root.rename(moved)
+        self.source.rename(self.work / 'Retired installer')
+        ai = moved / config['directories']['ai_work']
+        script = ai / '.github/skills/ca-jira-ticket-init/scripts/ticket.py'
+        description = (
+            '- Keep "Žinios", O\'Reilly and {{name}}.\n'
+            '  Keep $(printf example) and `printf example` as literal text.\n\n'
+            'Keep this paragraph too.'
+        )
+        command = shlex.join([sys.executable, '-I', '-S', '-B', str(script), 'create',
+                              'MLM-811', '--description=' + description])
+        result = subprocess.run(['/bin/sh', '-c', command], cwd=self.work, capture_output=True, check=True,
+                                timeout=15)
+        self.assertEqual(json.loads(result.stdout)['description_status'], 'captured')
+        ticket = ai / 'tickets/active/MLM-811'
+        brief = (ticket / 'brief.md').read_bytes()
+        expected = ('Initial details supplied by user (not yet refined):\n\n' + description
+                    + '\n\nJira link: not yet recorded.').encode('utf-8')
+        self.assertIn(expected, brief)
+        self.assertIn(b'## Acceptance criteria\n\nNot yet recorded.', brief)
+        self.assertEqual({path.name for path in ticket.iterdir()}, {'brief.md'})
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX shell here-document transport')
+    def test_ticket_description_stdin_preserves_quoted_heredoc_body(self):
+        config = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        root = self.init(config=config)
+        ai = root / config['directories']['ai_work']
+        script = ai / '.github/skills/ca-jira-ticket-init/scripts/ticket.py'
+        manager = ai / 'tools/workspace_manager.py'
+        description = ('- Keep "Žinios", O\'Reilly and {{name}}.\n'
+                       "  Keep $(printf '%s' literal) and `printf example`.\n\n")
+        for commands, ticket_id in (([str(script)], 'MLM-812'), ([str(manager), 'ticket'], 'MLM-813')):
+            with self.subTest(ticket_id=ticket_id):
+                command = shlex.join([sys.executable, '-I', '-S', '-B', *commands, 'create', ticket_id,
+                                      '--description-stdin'])
+                command += " <<'TICKET_DETAILS'\n" + description + '\nTICKET_DETAILS\n'
+                result = subprocess.run(['/bin/sh', '-c', command], cwd=self.work, capture_output=True, check=True,
+                                        timeout=15)
+                self.assertEqual(json.loads(result.stdout)['description_status'], 'captured')
+                brief = ai / 'tickets/active' / ticket_id / 'brief.md'
+                expected = ('Initial details supplied by user (not yet refined):\n\n' + description
+                            + '\n\nJira link: not yet recorded.').encode('utf-8')
+                self.assertIn(expected, brief.read_bytes())
+                before = brief.read_bytes() + b'\r\nManual edit retained.\r\n'
+                brief.write_bytes(before)
+                repeat = subprocess.run([sys.executable, '-I', '-S', '-B', *commands, 'create', ticket_id,
+                                         '--description-stdin'], input=b'Replacement details\n', capture_output=True,
+                                        check=True, timeout=15)
+                self.assertEqual(json.loads(repeat.stdout)['description_status'], 'preserved-existing-brief')
+                self.assertEqual(brief.read_bytes(), before)
+
+    def test_ticket_description_stdin_refuses_invalid_input_before_writes(self):
+        root = self.init()
+        ai = root / 'AI_WORK'
+        script = ai / '.github/skills/ca-jira-ticket-init/scripts/ticket.py'
+        manager = ai / 'tools/workspace_manager.py'
+        before = self.snapshot(root)
+        for commands in ([str(script)], [str(manager), 'ticket']):
+            for action, flags, data, message in (
+                ('archive', [], b'ignored\n', b'applies only to create'),
+                ('create', ['--description=argument'], b'conflict\n', b'not allowed with argument'),
+                ('create', [], b'\xff\n', b'must contain a UTF-8 description'),
+                ('create', [], b'supplied\x00details\n', b'without control characters'),
+            ):
+                with self.subTest(commands=commands, action=action, message=message):
+                    result = subprocess.run([sys.executable, '-I', '-S', '-B', *commands, action, 'MLM-814',
+                                             '--description-stdin', *flags], input=data, capture_output=True,
+                                            timeout=15)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(self.snapshot(root), before)
+                    self.assertFalse(any((ai / 'tickets/active').iterdir()))
 
     def test_ticket_description_repeat_preserves_existing_brief(self):
         self.init()

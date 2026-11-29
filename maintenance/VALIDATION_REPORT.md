@@ -3,6 +3,12 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased multiline ticket input — issue #8 — 29 November 2026
+
+On the source candidate based on `d535e98`, both installed ticket entry points passed quote-heavy multiline input through a real POSIX shell. The standard-input path preserved UTF-8, indentation and meaningful trailing newlines. Invalid UTF-8, control characters, conflicting modes and use on archive were refused before ticket writes. Existing argument input and edited-brief preservation passed.
+
+All 146 isolated tests passed in 19.378 seconds, including all seven focused description tests, on macOS 27.2.1 arm64 with Python 3.15.0 and `-I -S -B`. The checkout and identical isolated inputs passed read-only release verification. The [manual tracker](MANUAL_TESTS.md#observed-macos-multiline-ticket-retest--29-november-2026) records the actual Copilot baseline and final default and relocated retests. Logs and fixtures are under `_tmp/issue-8.yBCWNH/`. Native Windows PowerShell transport remains unverified.
+
 ## Unreleased validation accuracy — issue #10 — 29 November 2026
 
 Reproduced all four cases on `a85b319`: a removed synthetic guide and an inline code example raised missing-link errors, CRLF skill metadata was rejected, and a malformed IPv6 URL aborted audit. In the updated default and custom installed workspaces, `validate --format json` and `audit --format json` reported structural validity after removing the example and converting a skill to CRLF with a UTF-8 BOM. Audit reported the malformed link and continued to the following link. Tests verify that required resources remain strict, raw bytes still determine drift, and audit preserves the workspace JSONC and other files byte for byte.

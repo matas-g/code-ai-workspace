@@ -144,7 +144,7 @@
     },
     {
       "source": "payload/root/DAILY_WORK.md",
-      "sha256": "15c5ff3fe97fe82e176d140657cb9d5e42c7db8e950b9c5b497664c010f76c8b",
+      "sha256": "d42faca1ff17d242028984569ea1c19d3cee64a828ec7f03ed896172aeaa2c68",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -240,7 +240,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-init/SKILL.md",
-      "sha256": "f20558a021dfe6eabc36e61e99e95d32142414e199fc197cb36c5f2d80812200",
+      "sha256": "532c78240f56494c5ffa26f74b243ba6e445b433f4a37b2c5c0afcd3d519b2b8",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -252,7 +252,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-init/scripts/ticket.py",
-      "sha256": "771a0d3fd6cd6d3de921c48a712d42cd3eadcb3e936bdc14db9d20fe34de618e",
+      "sha256": "9ebc8065f7a7f42ee48fc8798e8c6325b9c6f7add4604d1b3fa3232ac782837c",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "3a4bc315c1110c1310a7115463163c6a17c054780dbd6681f99f07c10edfe99b",
+      "sha256": "61c28209a982d4d63e76ea2eabbf18cf15d71a4e0678592adb188328df7edc96",
       "destinations": [
         {
           "directory_id": "ai_work",
