@@ -6,7 +6,7 @@
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "d89c0362f41cf6ed9be4bcbf704af6ef1f70df2e97d5b3c3e354dd02e1d11909",
+      "sha256": "4e0d683c2e36657c88cd60787a609b36c1b160c9d795d9700b59bd63d771972d",
       "destinations": []
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "source": "payload/root/DAILY_WORK.md",
-      "sha256": "651d67dea940ec8148b3a6e3e2d982903a3380a9cc986f4e532cdde3f9cdd1df",
+      "sha256": "65ce7b05ead87ca7cdb9f0e3b2aa224ecad5a17151f598daacf6999db8b7c587",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -156,7 +156,7 @@
     },
     {
       "source": "payload/root/README.md",
-      "sha256": "64ed914681dc7773bbb4dcdef981f7fafd354b7e8a7ca7751a20202a8ead075a",
+      "sha256": "4561fb41f69f1e2a8dddea885dbc6fec37e4e2ac786dec1c72eea633c71030bc",
       "destinations": [
         {
           "directory_id": "root",
@@ -324,7 +324,7 @@
     },
     {
       "source": "payload/skills/ca-workspace-refresh/SKILL.md",
-      "sha256": "267d41425414417a7975b6b4cfc3af1562a3688baa0fce095274261c6a54484a",
+      "sha256": "0fb97bc001ad56eddeb70ae6318b3069c5fc3f3b6bf723ae3a1b6cf139999945",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "55517f2fb62107d1df0e4c062d648a42af5f9e01982ecd5713be4fd471cc051b",
+      "sha256": "b09f56634a72fef87746fa5d97186393c54797847812b8b8b256e20327694b20",
       "destinations": [
         {
           "directory_id": "ai_work",

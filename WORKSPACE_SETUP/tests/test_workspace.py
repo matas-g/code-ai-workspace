@@ -2555,6 +2555,146 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             w.refresh(root, config, state, apply=True, remove_missing=True)
         self.assertEqual(self.live()[1]['repositories'], [])
 
+    def test_bound_refresh_cli_refuses_stale_plan_and_applies_fresh_plan(self):
+        self.init()
+        tool = self.target / 'AI_WORK/tools/workspace_manager.py'
+
+        def cli(*options):
+            return subprocess.run([sys.executable, '-I', '-S', '-B', str(tool), 'refresh', *options],
+                                  cwd=self.work, capture_output=True, text=True)
+
+        repo = self.target / 'MAIN_PROJECT/reviewed'
+        repo.mkdir()
+        (repo / 'sample.txt').write_bytes(b'preserve repository bytes')
+        workspace = self.target / 'ide_configs/Code-AI.code-workspace'
+        suffix = b', // keep comment\n  "settings": {"editor.tabSize": 3}\n}\n'
+        workspace.write_bytes(b'{\n  "folders": []' + suffix)
+        preview = json.loads(cli().stdout)
+        self.assertEqual(preview, json.loads(cli().stdout))
+        self.assertEqual(preview['registration_addition_paths'], ['MAIN_PROJECT/reviewed'])
+        self.assertEqual(preview['workspace_path'], str(workspace))
+        self.assertTrue(Path(preview['recovery_launcher']).is_file())
+        (self.target / 'OTHER_PROJECTS/new since review').mkdir()
+        before = self.snapshot(self.target)
+        refused = cli('--apply', '--expected-plan', preview['plan_id'])
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn('no changes applied', refused.stderr)
+        self.assertEqual(self.snapshot(self.target), before)
+        fresh = json.loads(cli().stdout)
+        applied = cli('--apply', '--expected-plan', fresh['plan_id'])
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual(json.loads(applied.stdout)['status'], 'refreshed')
+        self.assertEqual((repo / 'sample.txt').read_bytes(), b'preserve repository bytes')
+        self.assertTrue(workspace.read_bytes().endswith(suffix))
+        self.assertIn('new since review', workspace.read_text())
+        no_op = json.loads(cli().stdout)
+        self.assertEqual(json.loads(cli('--apply', '--expected-plan', no_op['plan_id']).stdout)['status'], 'no-changes')
+        for options in (('--expected-plan', no_op['plan_id']), ('--apply', '--expected-plan', 'bad')):
+            with self.subTest(options=options):
+                self.assertEqual(cli(*options).returncode, 2)
+
+    def test_bound_refresh_covers_config_state_workspace_options_and_relocated_root(self):
+        config = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        self.init(config)
+        root, config, state = self.live()
+        ai = root / 'Work Notes'
+        cp = ai / '.framework/installation.json'
+        sp = ai / '.framework/installed-state.json'
+        ws = root / 'ide_configs/Data Platform View.code-workspace'
+        (root / 'Other Projects/actual name').mkdir()
+        with guard('readonly'):
+            approved = w.refresh(root, config, state, remove_missing=True)
+        self.assertEqual(approved['registration_addition_paths'], ['Other Projects/actual name'])
+        removals = ['Data Platform/sql-repo', 'Company Docs/engineering-docs']
+        self.assertEqual(approved['registration_removal_paths'], removals)
+        self.assertEqual(approved['workspace_path'], str(ws))
+
+        def refuse(root, config, state, remove_missing=True):
+            before = self.snapshot(root)
+            with guard(root), self.assertRaisesRegex(w.WorkspaceError, 'plan changed after preview'):
+                w.refresh(root, config, state, apply=True, remove_missing=remove_missing, expected_plan=approved['plan_id'])
+            self.assertEqual(self.snapshot(root), before)
+
+        for path in (cp, sp, ws):
+            with self.subTest(path=path):
+                original = path.read_bytes()
+                path.write_bytes(original + b'\n')
+                refuse(root, config, state)
+                path.write_bytes(original)
+        refuse(root, config, state, remove_missing=False)
+        moved = self.work / 'Relocated workspace'
+        root.rename(moved)
+        root, config, state = w.installed(moved / 'Work Notes')
+        refuse(root, config, state)
+        with guard('readonly'):
+            fresh = w.refresh(root, config, state, remove_missing=True)
+        self.assertEqual(fresh['development_root'], str(moved))
+        self.assertEqual(Path(fresh['recovery_launcher']).parent, moved)
+        self.assertEqual(fresh['registration_removal_paths'], approved['registration_removal_paths'])
+        with guard(root):
+            applied = w.refresh(root, config, state, apply=True, remove_missing=True, expected_plan=fresh['plan_id'])
+        self.assertEqual(applied['registration_removal_paths'], removals)
+        self.assertEqual([repo['directory'] for repo in w.installed(moved / 'Work Notes')[1]['repositories']], ['actual name'])
+
+    def test_bound_refresh_rechecks_after_lock_and_between_phases(self):
+        config = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        self.init(config)
+        root, config, state = self.live()
+        (root / 'Other Projects/reviewed').mkdir()
+        cp = root / 'Work Notes/.framework/installation.json'
+        sp = cp.parent / 'installed-state.json'
+        ws = root / 'ide_configs/Data Platform View.code-workspace'
+        initial = [path.read_bytes() for path in (cp, sp, ws)]
+        approved = w.refresh(root, config, state)
+        unreviewed = root / 'Other Projects/after lock'
+        create = w.runtime.exclusive
+
+        def add_after_lock(path, data, boundary):
+            create(path, data, boundary)
+            if path.name == '.maintenance.lock':
+                unreviewed.mkdir()
+
+        with patch.object(w.runtime, 'exclusive', add_after_lock), guard(root):
+            with self.assertRaisesRegex(w.WorkspaceError, 'no changes applied'):
+                w.refresh(root, config, state, apply=True, expected_plan=approved['plan_id'])
+        self.assertEqual([path.read_bytes() for path in (cp, sp, ws)], initial)
+        unreviewed.rmdir()
+
+        update = w.runtime.atomic_update
+
+        def restore_after_registration(path, data, boundary, expected):
+            self.assertTrue((cp.parent / '.maintenance.lock').is_file())
+            update(path, data, boundary, expected)
+            if path == cp:
+                (root / 'Data Platform/sql-repo').mkdir()
+
+        with patch.object(w.runtime, 'atomic_update', restore_after_registration), guard(root):
+            with self.assertRaisesRegex(w.WorkspaceError, 'Registration changes remain saved.*fresh preview'):
+                w.refresh(root, config, state, apply=True, expected_plan=approved['plan_id'])
+        self.assertEqual([entry['directory'] for entry in w.load_json(cp)['repositories']], ['sql-repo', 'engineering-docs', 'reviewed'])
+        self.assertEqual([sp.read_bytes(), ws.read_bytes()], initial[1:])
+        self.assertFalse((cp.parent / '.maintenance.lock').exists())
+
+    def test_bound_refresh_reports_workspace_saved_if_state_write_fails(self):
+        self.init()
+        root, config, state = self.live()
+        (root / 'MAIN_PROJECT/reviewed').mkdir()
+        approved = w.refresh(root, config, state)
+        update = w.runtime.atomic_update
+
+        def fail_state(path, data, boundary, expected):
+            if path.name == 'installed-state.json':
+                raise OSError('synthetic state write failure')
+            update(path, data, boundary, expected)
+
+        with patch.object(w.runtime, 'atomic_update', fail_state), guard(root):
+            with self.assertRaisesRegex(w.WorkspaceError, 'Registration changes remain saved.*Workspace folder list was saved'):
+                w.refresh(root, config, state, apply=True, expected_plan=approved['plan_id'])
+        self.assertIn('MAIN · reviewed', (root / 'ide_configs/Code-AI.code-workspace').read_text())
+        with guard('readonly'):
+            fresh = w.refresh(*self.live())
+        self.assertEqual(fresh['workspace_files_to_update'], [])
+
     def test_refresh_unsafe_names_are_reported_and_ids_do_not_collide(self):
         self.init()
         if os.name != 'nt':

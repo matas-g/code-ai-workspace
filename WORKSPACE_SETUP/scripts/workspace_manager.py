@@ -4,7 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 import importlib.util
 import json
@@ -524,7 +524,7 @@ def registration_plan(root, config):
     """Read immediate child folders only; existing entries are never rewritten."""
     cp = below(root, metadata(config, "installation.json"))
     before = file_bytes(cp, root)
-    raw = load_json(cp, root)
+    raw = parse_json(before, cp)
     if validate_config(raw) != config:
         raise WorkspaceError("Configuration changed; rerun and review again.")
     known = {(repo["group"], repo["directory"]): repo for repo in config["repositories"]}
@@ -543,6 +543,8 @@ def registration_plan(root, config):
                 observed.append((group, child.name, "redirected"))
                 continue
             if not stat.S_ISDIR(info.st_mode):
+                if (group, child.name.casefold()) in known_folded:
+                    observed.append((group, child.name, "not-directory"))
                 continue
             if child.name.casefold() in folded:
                 raise WorkspaceError("Case-insensitive folder collision in " + str(folder) + "; reconcile names manually.")
@@ -610,9 +612,13 @@ def workspace_plan(root, config, state, proposed=False):
         directory = below(root, config["directories"][directory_id])
         if not directory.is_dir():
             raise WorkspaceError("Required directory missing; restore it before refresh: " + str(directory))
-    if not proposed and validate_config(load_json(below(root, metadata(config, "installation.json")), root)) != config:
+    cp = below(root, metadata(config, "installation.json"))
+    config_bytes = file_bytes(cp, root)
+    if not proposed and validate_config(parse_json(config_bytes, cp)) != config:
         raise WorkspaceError("Configuration changed; rerun and review again.")
-    if load_json(below(root, metadata(config, "installed-state.json")), root) != state:
+    sp = below(root, metadata(config, "installed-state.json"))
+    state_bytes = file_bytes(sp, root)
+    if parse_json(state_bytes, sp) != state:
         raise WorkspaceError("Installed state changed; rerun and review again.")
     expected, pending = workspace_bytes(root, config)
     path = vscode_workspace_path(config)
@@ -643,8 +649,19 @@ def workspace_plan(root, config, state, proposed=False):
         changes.append({"action": "reorder", "folders": folders})
     return {"path": path, "before": digest(before), "data": data,
             "changed": data != before, "changes": changes, "pending_manual": pending,
-            "config_before": digest(file_bytes(below(root, metadata(config, "installation.json")), root)),
-            "state_before": digest(file_bytes(below(root, metadata(config, "installed-state.json")), root))}
+            "config_before": digest(config_bytes), "state_before": digest(state_bytes)}
+
+
+def write_workspace(root, config, state, plan):
+    updated = dict(state, managed_files=[dict(entry) for entry in state["managed_files"]])
+    next(entry for entry in updated["managed_files"] if entry["path"] == plan["path"])["sha256"] = digest(plan["data"])
+    atomic_update(below(root, plan["path"]), plan["data"], root, plan["before"])
+    try:
+        atomic_update(below(root, metadata(config, "installed-state.json")), json_bytes(updated), root, plan["state_before"])
+    except (KeyboardInterrupt, OSError, WorkspaceError) as exc:
+        # The workspace is editable and validation does not require its old whole-file hash.
+        code = 130 if isinstance(exc, KeyboardInterrupt) else getattr(exc, "code", 1)
+        raise WorkspaceError("Workspace folder list was saved. Inspect the result before a fresh preview; the installed-state update did not complete. " + str(exc), code) from exc
 
 
 def apply_workspace(root, config, state, plan):
@@ -653,32 +670,62 @@ def apply_workspace(root, config, state, plan):
         if workspace_plan(root, config, state) != plan:
             raise WorkspaceError("Workspace, configuration or available folders changed after preview; rerun and review again.")
         if plan["changed"]:
-            atomic_update(below(root, plan["path"]), plan["data"], root, plan["before"])
-            updated = json.loads(json.dumps(state))
-            next(item for item in updated["managed_files"] if item["path"] == plan["path"])["sha256"] = digest(plan["data"])
-            # A failure here is recoverable: workspace content is user editable and
-            # validation does not require its old whole-file hash to match.
-            atomic_update(below(root, metadata(config, "installed-state.json")), json_bytes(updated), root, plan["state_before"])
+            write_workspace(root, config, state, plan)
 
 
-def refresh(root, config, state, apply=False, remove_missing=False):
-    """Noninteractive preview/apply of the same discovery and folder-list operations."""
-    registration = registration_plan(root, config)
-    proposed = registration_config(registration, remove_missing)
-    effective = validate_config(proposed)
-    workspace = workspace_plan(root, effective, state, proposed=True)
-    if apply:
-        # Preflight the workspace before committing registration. Each phase is
-        # separately durable, matching the interactive two-approval flow.
-        effective = apply_registration(root, config, registration, remove_missing)
-        _, effective, state = installed(below(root, effective["directories"]["ai_work"]))
-        workspace = workspace_plan(root, effective, state)
-        if workspace["changed"]:
-            apply_workspace(root, effective, state, workspace)
-    return {"status": "refreshed" if apply else "preview",
+def refresh(root, config, state, apply=False, remove_missing=False, expected_plan=None):
+    """Preview read-only, or apply a preflighted registration and workspace plan."""
+    if expected_plan is not None and (not apply or not re.fullmatch(r"[0-9a-f]{64}", expected_plan)):
+        raise WorkspaceError("Use --expected-plan with --apply and a plan_id from a read-only refresh preview.", 2)
+    with maintenance(root, config) if apply else nullcontext():
+        if apply:
+            _, config, state = installed(below(root, config["directories"]["ai_work"]))
+        registration = registration_plan(root, config)
+        proposed = registration_config(registration, remove_missing)
+        effective = validate_config(proposed)
+        workspace = workspace_plan(root, effective, state, proposed=True)
+        if workspace["config_before"] != registration["before"]:
+            raise WorkspaceError("Configuration changed while planning; run a fresh preview.")
+        plan_id = digest(json_bytes({"root": str(root), "remove_missing": remove_missing,
+                                     "registration": registration,
+                                     "workspace": dict(workspace, data=digest(workspace["data"]))}))
+        if expected_plan is not None and plan_id != expected_plan:
+            raise WorkspaceError("Refresh plan changed after preview; no changes applied. Run a fresh preview and review again.")
+        registration_changed = proposed != registration["raw"]
+        if apply:
+            registration_saved = False
+            try:
+                config_after = registration["before"]
+                if registration_changed:
+                    data = json_bytes(proposed)
+                    atomic_update(below(root, metadata(config, "installation.json")), data, root, config_after)
+                    registration_saved = True
+                    config_after = digest(data)
+                if workspace["changed"]:
+                    current = registration_plan(root, effective)
+                    approved = dict(workspace, config_before=config_after)
+                    if (current["observed"] != registration["observed"]
+                            or workspace_plan(root, effective, state) != approved):
+                        raise WorkspaceError("Workspace, folders or configuration changed between refresh phases. Run a fresh preview.")
+                    write_workspace(root, effective, state, approved)
+            except KeyboardInterrupt as exc:
+                prefix = "Registration changes remain saved. " if registration_saved else ""
+                raise WorkspaceError(prefix + "Refresh interrupted. Inspect saved results using the launcher and run a fresh preview.", 130) from exc
+            except (OSError, WorkspaceError, ValueError, TypeError, KeyError) as exc:
+                if registration_saved:
+                    raise WorkspaceError("Registration changes remain saved. Inspect the result and run a fresh preview before applying again. Cause: " + str(exc), getattr(exc, "code", 1)) from exc
+                raise
+    removals = registration["missing"] if remove_missing else []
+    launcher = "refresh_vscode_workspace Windows.cmd" if os.name == "nt" else "refresh_vscode_workspace macOS.command"
+    status = "preview" if not apply else "refreshed" if registration_changed or workspace["changed"] else "no-changes"
+    return {"status": status, "plan_id": plan_id, "development_root": str(root),
+            "workspace_path": str(root / workspace["path"]), "recovery_launcher": str(root / launcher),
+            "registration_addition_paths": [repository_path(config, repo) for repo in registration["additions"]],
+            "missing_entry_paths": [repository_path(config, repo) for repo in registration["missing"]],
+            "registration_removal_paths": [repository_path(config, repo) for repo in removals],
             "registration_additions": registration["additions"],
             "missing_entries": registration["missing"],
-            "registration_removals": registration["missing"] if remove_missing else [],
+            "registration_removals": removals,
             "warnings": registration["warnings"],
             "workspace_files_to_update": [workspace["path"]] if workspace["changed"] else [],
             "workspace_changes": workspace["changes"], "pending_manual": workspace["pending_manual"]}
@@ -822,9 +869,10 @@ def build_parser():
             sub.add_argument("--save-report", help="New relative path below .framework/reports")
     sub = subs.add_parser("refresh", help="Discover folders and refresh the VS Code folder list")
     mode = sub.add_mutually_exclusive_group()
-    mode.add_argument("--apply", action="store_true", help="Apply the preview noninteractively")
+    mode.add_argument("--apply", action="store_true", help="Apply the current plan, or the reviewed plan with --expected-plan")
     mode.add_argument("--interactive", action="store_true", help="Review and confirm each phase")
     sub.add_argument("--remove-missing", action="store_true", help="Preview/apply removal of all missing entries; never deletes folders")
+    sub.add_argument("--expected-plan", help="With --apply, require this exact plan_id from a preview with the same options")
     ticket = subs.add_parser("ticket")
     ticket.add_argument("action", choices=("create", "archive", "restore"))
     ticket.add_argument("id")
@@ -836,7 +884,8 @@ def build_parser():
 def execute(args, ai_root=None):
     root, config, state = installed(ai_root or AI_ROOT)
     if args.command == "refresh":
-        return refresh(root, config, state, args.apply, getattr(args, "remove_missing", False)), 0
+        return refresh(root, config, state, args.apply, getattr(args, "remove_missing", False),
+                       getattr(args, "expected_plan", None)), 0
     if args.command == "ticket":
         path = below(root, config["directories"]["ai_work"] + "/.github/skills/ca-jira-ticket-init/scripts/ticket.py")
         file_bytes(path, root)
@@ -865,6 +914,9 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         if args.command == "refresh" and args.interactive:
+            if args.expected_plan is not None:
+                print("Use --expected-plan with --apply.", file=sys.stderr)
+                return 2
             if args.remove_missing:
                 print("Use the remove-missing choice in the interactive registration preview.", file=sys.stderr)
                 return 2

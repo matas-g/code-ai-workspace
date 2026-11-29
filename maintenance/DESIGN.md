@@ -408,13 +408,13 @@ Enabled entries whose folders are absent are excluded and warned about. Retained
 
 The workspace is user editable between runs. Refresh makes the inventory authoritative for the folders array, always including AI Work and Knowledge; it may replace manual root changes and remove external roots. It MUST preserve bytes outside that array value, including settings/tasks/launch/extensions, comments, BOM, line endings and formatting. JSONC comments and trailing commas are accepted; malformed/ambiguous documents and duplicate properties are refused. The folders value itself is regenerated only when its semantic list changes. Empty/missing folders arrays can be populated without rewriting unrelated content. Whole-file workspace drift is no longer an error; framework/generated documentation drift remains protected.
 
-The noninteractive refresh command previews discovery plus workspace changes without writes. --apply explicitly performs both phases; --remove-missing includes the same configuration-only cleanup, with or without --apply. --interactive exposes the two prompts and accepts cleanup only via the typed choice. Direct commands exit normally; clickable launchers retain output until q/quit on cancellation, success and failure. Unknown/blank final input cannot execute commands or dismiss output. Never install/download interpreters or change terminal profiles.
+The noninteractive refresh command previews discovery plus workspace changes without writes. The JSON includes a deterministic `plan_id`, the actual development root, saved workspace and launcher paths, and the exact registration and cleanup paths. `--apply --expected-plan PLAN_ID` applies only a matching plan. The identifier covers the target, configuration, installed state, workspace bytes, observed folders, options and proposed writes. `--apply` alone applies the current plan computed for that invocation. `--remove-missing` includes configuration-only cleanup and must agree between a bound preview and apply. `--interactive` exposes the two prompts and accepts cleanup only via the typed choice. Direct commands exit normally. Clickable launchers retain output until q/quit on cancellation, success and failure. Unknown/blank final input cannot execute commands or dismiss output. Never install/download interpreters or change terminal profiles.
 
-Use the shared maintenance lock and atomic same-directory writes. Recheck configuration, installed state, relevant folder availability and workspace bytes before applying their reviewed phase; refuse concurrent changes. Each approved phase is durable independently. A failure after workspace replacement but before recording its new state hash leaves user-editable workspace content recoverable; validation accepts it and a rerun can continue. No multi-file transaction or automatic rollback deletion is claimed.
+Use the shared maintenance lock and atomic same-directory writes. Noninteractive apply verifies the plan under the lock and holds it through both phases. Before the workspace write, recheck the folder observations, workspace, installed state and exact configuration bytes expected after registration. Refuse changed inputs and report any phase already saved. Each approved phase is durable independently. A failure after workspace replacement but before recording its new state hash leaves user-editable workspace content recoverable; validation accepts it and a fresh preview can continue.
 
 Directory names and the VS Code filename remain fixed after initialization. Existing installations are not silently upgraded. New installations include the independent runtime, JSONC helper, console helper and daily launchers.
 
-For initial VS Code setup, recommend manually running the refresh launcher before opening the saved workspace. The optional explicit ca-workspace-refresh skill supports later chat-driven updates through the existing noninteractive preview/apply interface. It summarizes the preview, obtains approval for the displayed changes, retains missing entries unless configuration cleanup is explicitly requested, and repeats the preview before applying; changed proposals require renewed approval. Applying is its final tool action, with no required follow-up tool calls. The skill must explain that changes to the open workspace, especially its first root, may restart extensions and interrupt Copilot; actual behavior requires manual IDE testing. If interrupted, the launcher can inspect current state and finish remaining changes. The skill must not edit JSON itself, automatically retry failed writes, reopen the editor or perform Git/global changes.
+For initial VS Code setup, recommend manually running the refresh launcher before opening the saved workspace. The explicit `ca-workspace-refresh` skill obtains approval for the displayed plan and passes its `plan_id` with the approved options. It repeats preview before apply and obtains fresh approval if the ID changed. Use actual preview paths and list the exact missing entries selected for configuration cleanup. Before applying as the final tool action, explain that changes to the open workspace, especially its first root, may restart extensions and interrupt Copilot. Give the full generated launcher path so users can inspect and finish remaining work. Actual prose, reapproval and interruption behavior require manual IDE testing. The skill must not edit JSON itself, automatically retry failed writes, reopen the editor or perform Git/global changes.
 
 ## 8. Deterministic command-line tools
 
@@ -435,7 +435,7 @@ workspace.py plan [--target ABSOLUTE_NEW_PATH] [--config FILE]
 workspace.py init [--target ABSOLUTE_NEW_PATH] [--config FILE] --apply
 workspace_manager.py validate [--format text|json]
 workspace_manager.py audit [--format text|json] [--save-report RELATIVE_PATH]
-workspace_manager.py refresh [--apply | --interactive] [--remove-missing]
+workspace_manager.py refresh [--apply [--expected-plan PLAN_ID] | --interactive] [--remove-missing]
 workspace_manager.py ticket create ID [--description TEXT] [--with plan,review,notes,files]
 workspace_manager.py ticket archive ID
 workspace_manager.py ticket restore ID
@@ -504,7 +504,7 @@ For daily commands from the generated root, replace `<ai_work>` with your `direc
 ```sh
 python3 -I -S -B "<ai_work>/tools/workspace_manager.py" validate
 python3 -I -S -B "<ai_work>/tools/workspace_manager.py" refresh
-python3 -I -S -B "<ai_work>/tools/workspace_manager.py" refresh --apply
+python3 -I -S -B "<ai_work>/tools/workspace_manager.py" refresh --apply --expected-plan PLAN_ID
 ```
 
 Here `<ai_work>` means `directories.ai_work`. On Windows PowerShell replace `python3` with `& 'C:\Path\To\python.exe'` for the approved installed executable; the rest of the flags/arguments are the same. No PATH or interpreter installation changes are automatic.

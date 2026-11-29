@@ -37,7 +37,7 @@ After folder changes, run either root refresh launcher or `/ca-workspace-refresh
 
 In the launcher, **Enter or `n` cancels the current step.** Approved registrations stay saved if you cancel the workspace update; rerun refresh to finish. Up-to-date steps show **No changes** without prompting.
 
-Refresh replaces the VS Code folder list, including manually added folders; settings, tasks and other content are preserved. If files change during preview, rerun. Restore missing group folders and review warnings.
+Refresh replaces the VS Code folder list, including manually added folders; settings, tasks and other content are preserved. In Copilot, approve the displayed plan. If the tool reports a changed plan or a partial update, inspect what was saved, then review a fresh preview. Restore missing group folders and review warnings.
 
 Updating an open workspace, especially its first folder, can [restart extensions](https://code.visualstudio.com/api/references/vscode-api#workspace.onDidChangeWorkspaceFolders) and interrupt Copilot. If interrupted, use the launcher to inspect and finish the update. Actual IDE behavior remains a manual check.
 

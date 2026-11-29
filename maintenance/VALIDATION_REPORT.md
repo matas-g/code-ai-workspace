@@ -3,6 +3,16 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased refresh plan approval — issue #6 — 29 November 2026
+
+Implemented [#6](https://github.com/matas-g/code-ai-workspace/issues/6) from `80620b3`. On that baseline, a read-only preview listed one new folder, then unbound apply registered it and a second folder added after preview.
+
+- macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. All 29 refresh tests passed in 5.464 seconds and all 135 tests passed on the final isolated package in 23.936 seconds, with no skips. Manifest preparation reproduced the source package bytes in the isolated copy.
+- The installed CLI refused an old plan after an extra folder appeared and applied a fresh plan with its exact ID. Tests cover changed configuration, state and workspace bytes, changed cleanup options, relocation, custom paths, exact cleanup, no-op results, repository bytes and JSONC settings/comments.
+- An injected folder change immediately after acquiring the lock blocked all persistent writes. A returning enabled folder after registration stopped the workspace phase and reported that registration was already saved. A separate injected state-write failure reported that the workspace folder list was saved. The relocated macOS shell launcher and PTY case passed as part of the refresh suite.
+
+The [manual tracker](MANUAL_TESTS.md#observed-macos-refresh-retest--29-november-2026) records actual Copilot behavior and the native Terminal limitation. Raw automated results are under `_tmp/issue-6-verified.mOxaeB/` and `_tmp/issue-6-candidate.8W1bUf/`. This is source-candidate evidence and the published 0.1.23 package retains its original behavior.
+
 ## Unreleased installer snapshot — issue #7 — 29 November 2026
 
 Implemented [#7](https://github.com/matas-g/code-ai-workspace/issues/7) from `2027147`. On the baseline, a deterministic edit after reading a package SVG for hashing caused direct `init --apply` to install the replacement bytes. The same regression now verifies the original SVG is installed and its hash is recorded in installed state.

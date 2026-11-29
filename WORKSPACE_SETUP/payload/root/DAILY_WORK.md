@@ -107,4 +107,6 @@ python3 -I -S -B tools/workspace_manager.py refresh --interactive
 
 Replace the example ID/description with yours. For optional resources, add `--with plan,review,notes,files` to creation, listing only what you need. Use `--format json` with validate/audit, or `audit --save-report check.json` to save under `.framework/reports/`. Subcommand `--help` lists other options.
 
+For a noninteractive refresh, run `refresh` for a preview, then `refresh --apply --expected-plan PLAN_ID` with the returned `plan_id` and the same options. `refresh --apply` alone applies the current plan computed by that invocation.
+
 </details>
