@@ -1631,6 +1631,137 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         builder.build(second, self.source)
         self.assertEqual(first.read_bytes(), second.read_bytes())
 
+    def test_release_check_detects_source_drift_and_writes_nothing(self):
+        builder = module_at('readonly_release_builder', self.source / 'scripts/build_release.py')
+        for mirror, canonical in builder.ENTRYPOINTS.items():
+            if mirror != 'README.md':
+                shutil.copy2(self.source / canonical, self.work / mirror)
+        before = self.snapshot(self.work)
+        with guard('readonly'):
+            self.assertEqual(builder.check(self.source), len(builder.INVENTORY))
+        self.assertEqual(self.snapshot(self.work), before)
+
+        mutations = (
+            (self.source / 'payload/project/overview.md', b'\nChanged immutable input.\n', 'source hashes.*overview.md'),
+            (self.source / 'settings.json', b'\n', 'reviewed configuration-examples/default.json'),
+            (self.work / 'Start macOS.command', b'\n', 'Root launcher differs'),
+            (self.source / 'README.md', b'\n[Excluded](scripts/build_release.py)\n', 'does not reach a shipped file'),
+            (self.source / 'README.md', b'\n[Unknown](SETUP_GUIDE.md#absent-heading)\n', 'missing heading'),
+        )
+        for path, appended, message in mutations:
+            with self.subTest(path=path, message=message):
+                original = path.read_bytes()
+                path.write_bytes(original + appended)
+                before = self.snapshot(self.work)
+                with guard('readonly'), self.assertRaisesRegex(ValueError, message):
+                    builder.check(self.source)
+                self.assertEqual(self.snapshot(self.work), before)
+                path.write_bytes(original)
+        readme = self.source / 'README.md'
+        readme.write_text(readme.read_text().replace('**Package version:** ' + w.VERSION, '**Package version:** 0.0.0'))
+        with guard('readonly'), self.assertRaisesRegex(ValueError, 'version differs from VERSION'):
+            builder.check(self.source)
+        with (patch.object(builder, 'INVENTORY', builder.INVENTORY + ['tests/test_workspace.py']), guard('readonly'),
+              self.assertRaisesRegex(ValueError, 'Excluded or unsafe release input')):
+            builder.check(self.source)
+
+    def test_release_uses_one_snapshot_for_archive_manifest_and_output_version(self):
+        builder = module_at('snapshot_release_builder', self.source / 'scripts/build_release.py')
+        name = 'payload/knowledge/examples/example-guide/assets/example-diagram.svg'
+        asset = self.source / name
+        runtime = self.source / 'scripts/workspace_manager.py'
+        original = {path: path.read_bytes() for path in (asset, runtime)}
+        changes = {asset: b'<svg xmlns="http://www.w3.org/2000/svg"/>',
+                   runtime: original[runtime].replace(f'VERSION = "{w.VERSION}"'.encode(), b'VERSION = "7.8.9"', 1)}
+        reads = []
+        read_bytes = Path.read_bytes
+
+        def edit_after_capture(path):
+            data = read_bytes(path)
+            if path in changes:
+                reads.append(path)
+                path.write_bytes(changes[path])
+            return data
+
+        with patch.object(Path, 'read_bytes', edit_after_capture), guard(self.work), redirect_stdout(io.StringIO()):
+            self.assertEqual(builder.main(['--output-dir', str(self.work)]), 0)
+        self.assertEqual(reads, [runtime, asset])
+        self.assertEqual({path: path.read_bytes() for path in changes}, changes)
+        output = self.work / f'code-ai-workspace-{w.VERSION}-macos-pilot.zip'
+        prefix = f'Code-AI-Setup-{w.VERSION}/WORKSPACE_SETUP/'
+        with zipfile.ZipFile(output) as archive:
+            manifest = json.loads(archive.read(prefix + 'package-manifest.json'))
+            self.assertEqual(manifest['package_version'], w.VERSION)
+            self.assertEqual(archive.read(prefix + name), original[asset])
+            self.assertEqual(archive.read(prefix + 'scripts/workspace_manager.py'), original[runtime])
+            for entry in manifest['files']:
+                self.assertEqual(w.digest(archive.read(prefix + entry['source'])), entry['sha256'])
+        self.assertFalse(output.with_name(output.name + '.incomplete').exists())
+
+    def test_release_staged_archive_and_checksum_failures_publish_no_files(self):
+        builder = module_at('staging_release_builder', self.source / 'scripts/build_release.py')
+        write_member = zipfile.ZipFile.writestr
+
+        def fail_member(archive, info, data):
+            if info.filename.endswith('/SETUP_GUIDE.md'):
+                raise OSError('synthetic archive write failure')
+            return write_member(archive, info, data)
+
+        def corrupt_member(archive, info, data):
+            return write_member(archive, info, b'changed' if info.filename.endswith('/SETUP_GUIDE.md') else data)
+
+        real_open = Path.open
+
+        def fail_checksum(path, mode='r', *args, **kwargs):
+            if path.name == 'candidate.zip.sha256' and mode == 'xb':
+                with real_open(path, mode) as stream:
+                    stream.write(b'partial checksum')
+                raise OSError('synthetic checksum write failure')
+            return real_open(path, mode, *args, **kwargs)
+
+        for label, injector, message in (
+                ('archive', patch.object(zipfile.ZipFile, 'writestr', fail_member), 'archive write failure'),
+                ('archive verify', patch.object(zipfile.ZipFile, 'writestr', corrupt_member), 'differs from verified snapshot'),
+                ('checksum', patch.object(Path, 'open', fail_checksum), 'checksum write failure')):
+            with self.subTest(label=label):
+                output = self.work / (label + '.zip')
+                staged = output.with_name(output.name + '.incomplete')
+                with guard(self.work), injector, self.assertRaisesRegex(ValueError, 'Release output incomplete.*' + message):
+                    builder.build(output, self.source)
+                self.assertTrue((staged / 'candidate.zip').is_file())
+                self.assertFalse(output.exists())
+                self.assertFalse(output.with_name(output.name + '.sha256').exists())
+                if label == 'checksum':
+                    self.assertEqual((staged / 'candidate.zip.sha256').read_bytes(), b'partial checksum')
+                with guard('readonly'), self.assertRaisesRegex(ValueError, r'already exists:.*\.incomplete'):
+                    builder.build(output, self.source)
+
+    def test_release_publication_race_preserves_existing_zip_or_checksum(self):
+        builder = module_at('racing_release_builder', self.source / 'scripts/build_release.py')
+        link = os.link
+        for suffix in ('zip', 'sha256'):
+            with self.subTest(destination=suffix):
+                output = self.work / (suffix + '.zip')
+                sidecar = output.with_name(output.name + '.sha256')
+                raced = output if suffix == 'zip' else sidecar
+                stage = output.with_name(output.name + '.incomplete')
+
+                def race(source, destination):
+                    if destination == raced:
+                        raced.write_bytes(b'concurrent output')
+                    link(source, destination)
+
+                with guard(self.work), patch.object(os, 'link', race), self.assertRaisesRegex(ValueError, 'Release output incomplete'):
+                    builder.build(output, self.source)
+                self.assertEqual(raced.read_bytes(), b'concurrent output')
+                verified = (stage / 'candidate.zip').read_bytes()
+                recorded = (stage / 'candidate.zip.sha256').read_text()
+                self.assertEqual(recorded, w.digest(verified) + '  ' + output.name + '\n')
+                if suffix == 'zip':
+                    self.assertFalse(sidecar.exists())
+                else:
+                    self.assertEqual(output.read_bytes(), verified)
+
     def starter(self):
         return module_at('interactive_setup_under_test', self.source / 'scripts/start.py')
 

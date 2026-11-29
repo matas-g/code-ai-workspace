@@ -3,6 +3,16 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased release builder verification — issue #13 — 29 November 2026
+
+Implemented [#13](https://github.com/matas-g/code-ai-workspace/issues/13) from `f9a96ac`. On the baseline, changing an asset after its second read produced a successful ZIP whose asset hash differed from the manifest. The regression now exercises an asset edit and a runtime version edit after capture. The ZIP, manifest, README version and automatic filename agree with the captured bytes.
+
+- macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`, zlib runtime 1.2.12. The read-only `--check` passed for the checkout and prepared isolated copy. All 12 focused tests passed in 2.475 seconds, and all 139 isolated package tests passed in 23.510 seconds with no skips. Tests cover source and mirror drift, defaults, README links and headings, excluded entries, archive/sidecar failures, staged ZIP validation and concurrent final output files.
+- Two builds of the same prepared inputs produced identical ZIP and checksum bytes under that interpreter, OS and zlib. The scratch candidate SHA-256 was `210be026ac8b830bca89548e49a29a7b55bafb090acd4a6cd3aa088a9d66bea5`. Its 41 archive members matched the exact inventory, expected timestamps and executable metadata. All 37 manifest hashes matched archive contents and source bytes. Native macOS `ditto` extraction preserved the expected paths, the macOS Start file's `0755` mode and README link targets.
+- The exact extracted candidate initialized default and renamed layouts with 31 generated files each. After both trees were moved and the extracted installer was removed from its original location, installed validation, audit, bound refresh, ticket creation, archive and restore passed from an unrelated working directory. Synthetic repository bytes were preserved.
+
+Logs and scratch candidates are under `_tmp/issue-13-candidate.YOuzuL/` and `_tmp/issue-13-archives.vcaa_oib/`. The rebuild result is scoped to this environment. Native GUI and Windows behavior were outside this verification. The published ZIP and checksum remain the prior 0.1.23 pilot.
+
 ## Unreleased refresh plan approval — issue #6 — 29 November 2026
 
 Implemented [#6](https://github.com/matas-g/code-ai-workspace/issues/6) from `80620b3`. On that baseline, a read-only preview listed one new folder, then unbound apply registered it and a second folder added after preview.

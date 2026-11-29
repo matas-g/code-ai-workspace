@@ -5,13 +5,20 @@ sys.dont_write_bytecode = True
 import argparse
 import ast
 import hashlib
+import io
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 import re
 import stat
+from types import MappingProxyType
+from urllib.parse import unquote, urlsplit
 import zipfile
 
 PACKAGE = Path(__file__).absolute().parent.parent
+RUNTIME = 'scripts/workspace_manager.py'
+MANIFEST = 'package-manifest.json'
+ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 # Only user-package inputs. Repository tests, build tools and maintainer documents
 # stay out of the manifest and ZIP even when present beside these sources.
 INVENTORY = [
@@ -52,9 +59,9 @@ def mapping(directory_id, path, render='copy', owner='user'):
 
 def source_file(package, name):
     p = package / name
-    for candidate in [package] + [package / parent for parent in reversed(p.relative_to(package).parents)] + [p]:
+    for candidate in [package / parent for parent in reversed(p.relative_to(package).parents)] + [p]:
         info = candidate.lstat()
-        if candidate.is_symlink() or getattr(info, 'st_file_attributes', 0) & 0x400:
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
             raise ValueError('Redirected release input: ' + name)
     if not stat.S_ISREG(p.lstat().st_mode):
         raise ValueError('Non-ordinary release input: ' + name)
@@ -63,9 +70,13 @@ def source_file(package, name):
 
 def release_metadata(package=PACKAGE):
     """Read version and interpreter policy literals without executing runtime code."""
-    path = source_file(package, 'scripts/workspace_manager.py')
+    path = source_file(package, RUNTIME)
+    return parse_release_metadata(path.read_bytes(), path)
+
+
+def parse_release_metadata(data, path):
     try:
-        tree = ast.parse(path.read_bytes(), filename=str(path))
+        tree = ast.parse(data, filename=str(path))
     except SyntaxError as exc:
         raise ValueError('Invalid runtime source: ' + str(exc)) from exc
     names = ('VERSION', 'DESIGN_VERSION', 'MINIMUM_PYTHON')
@@ -100,19 +111,33 @@ def outer_readme(data):
                   lambda match: match[1] + b'WORKSPACE_SETUP/' + match[2] + match[3], data)
 
 
-def default_output(directory, package=PACKAGE):
-    version, _, _ = release_metadata(package)
-    return Path(directory) / ('code-ai-workspace-' + version + '-macos-pilot.zip')
+def capture_sources(package, runtime_bytes=None):
+    if (package / 'installed-state.json').exists():
+        raise ValueError('Build releases from reviewed source, never an installed personal copy.')
+    names = INVENTORY + list(ENTRYPOINTS.values())
+    if len(set(name.casefold() for name in names)) != len(names):
+        raise ValueError('Case-insensitive duplicate in release inventory.')
+    excluded = {'', '.', '..', '.git', '.agents', '.gitignore', '__pycache__', 'maintenance', 'tests', '_tmp', '_old zips',
+                'agents.md', 'design.md', 'development.md', 'changelog.md', 'manual_tests.md', 'validation_report.md',
+                'backlog.md', 'quality_improvement_plan.md'}
+    for name in names:
+        if (any(part.casefold() in excluded for part in name.split('/')) or '\\' in name or ':' in name
+                or name.casefold() in {MANIFEST, 'scripts/build_release.py'}):
+            raise ValueError('Excluded or unsafe release input: ' + name)
+        if name.startswith("payload/skills/") and not Path(name).parts[2].startswith("ca-"):
+            raise ValueError("Framework skill names must use the ca- prefix: " + name)
+    return MappingProxyType({name: runtime_bytes if name == RUNTIME and runtime_bytes is not None
+                             else source_file(package, name).read_bytes() for name in names})
 
 
 def manifest(package=PACKAGE):
-    if (package / 'installed-state.json').exists():
-        raise ValueError('Build releases from reviewed source, never an installed personal copy.')
+    return manifest_for(capture_sources(package))
+
+
+def manifest_for(sources):
     files = []
     for name in sorted(INVENTORY):
-        if name.startswith("payload/skills/") and not Path(name).parts[2].startswith("ca-"):
-            raise ValueError("Framework skill names must use the ca- prefix: " + name)
-        p = source_file(package, name)
+        basename = PurePosixPath(name).name
         destinations = []
         if name == 'LICENSE':
             destinations.append(mapping('ai_work', 'tools/LICENSE', owner='framework'))
@@ -120,12 +145,12 @@ def manifest(package=PACKAGE):
             destinations.append(mapping('root', 'README.md', 'markdown', 'generated'))
         elif name == 'payload/root/gitignore.txt':
             destinations.append(mapping('root', '.gitignore', 'markdown', 'generated'))
-        elif name == 'scripts/workspace_manager.py':
+        elif name == RUNTIME:
             destinations.append(mapping('ai_work', 'tools/workspace_manager.py', owner='framework'))
         elif name in ('scripts/terminal_output_formatter.py', 'scripts/vscode_workspace_updater.py'):
-            destinations.append(mapping('ai_work', 'tools/' + p.name, owner='framework'))
+            destinations.append(mapping('ai_work', 'tools/' + basename, owner='framework'))
         elif name.startswith('launchers/refresh_vscode_workspace '):
-            destinations.append(mapping('root', p.name, 'markdown', 'framework'))
+            destinations.append(mapping('root', basename, 'markdown', 'framework'))
         elif name == 'payload/root/DAILY_WORK.md':
             destinations.append(mapping('ai_work', 'DAILY_WORK.md', 'markdown', 'generated'))
         elif name == 'payload/root/copilot-instructions.md':
@@ -138,72 +163,205 @@ def manifest(package=PACKAGE):
             destinations.append(mapping('knowledge', name.removeprefix('payload/knowledge/')))
         elif name.startswith('payload/skills/'):
             destinations.append(mapping('ai_work', '.github/' + name.removeprefix('payload/'), owner='framework' if name.endswith('/scripts/ticket.py') else 'user'))
-        entry = {'source': name, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest(), 'destinations': destinations}
+        entry = {'source': name, 'sha256': hashlib.sha256(sources[name]).hexdigest(), 'destinations': destinations}
         if name == 'settings.json':
             entry['mutable'] = True
         files.append(entry)
-    version, design_version, minimum_python = release_metadata(package)
+    version, design_version, minimum_python = parse_release_metadata(sources[RUNTIME], RUNTIME)
     return {'schema_version': 1, 'package_version': version, 'design_version': design_version,
             'minimum_python': '.'.join(map(str, minimum_python)), 'files': files,
             'directories': []}
 
 
-def build(output=None, package=PACKAGE):
-    release = manifest(package)  # Validate every allowlisted input before preparing files.
-    for name in ENTRYPOINTS.values():
-        source_file(package, name)
-    if output is not None:
-        output = Path(output)
-        if not output.is_absolute() or not output.parent.is_dir() or output.exists() or output.is_symlink():
-            raise ValueError('Release output must be an absent absolute path with an existing parent.')
-        sidecar = Path(str(output) + '.sha256')
-        if sidecar.exists() or sidecar.is_symlink():
-            raise ValueError('Checksum output already exists.')
-    readme_path = source_file(package, 'README.md')
-    original = readme_path.read_bytes()
+def versioned_readme(original, version):
     readme, count = re.subn(rb'(?m)^(\*\*Package version:\*\* )[0-9]+\.[0-9]+\.[0-9]+(?=\r?$)',
-                            lambda match: match[1] + release['package_version'].encode('ascii'), original)
+                            lambda match: match[1] + version.encode('ascii'), original)
     if count != 1:
         raise ValueError('README.md must contain exactly one Package version label.')
-    if readme != original:
-        readme_path.write_bytes(readme)
-    release = manifest(package)
-    data = (json.dumps(release, indent=2) + '\n').encode()
-    (package / 'package-manifest.json').write_bytes(data)
+    return readme
+
+
+def manifest_bytes(release):
+    return (json.dumps(release, indent=2) + '\n').encode('utf-8')
+
+
+def release_members(sources, readme, manifest_data):
+    members = {'WORKSPACE_SETUP/' + name: sources[name] for name in INVENTORY}
+    members['WORKSPACE_SETUP/' + MANIFEST] = manifest_data
+    members.update({name: sources[path] for name, path in ENTRYPOINTS.items()})
+    members['README.md'] = outer_readme(readme)
+    text = re.sub(r'```.*?```', '', members['README.md'].decode('utf-8'), flags=re.S)
+    for link in re.findall(r'\]\(([^)\n]+)\)', text):
+        parts = urlsplit(link)
+        if parts.scheme or parts.netloc:
+            continue
+        target = unquote(parts.path) or 'README.md'
+        if target not in members:
+            raise ValueError('Relocated user README link does not reach a shipped file: ' + link)
+        if parts.fragment and target.endswith('.md'):
+            headings = re.findall(r'^#{1,6}[ \t]+(.+?)\s*#*$', members[target].decode('utf-8'), re.M)
+            anchors = {re.sub(r'\s+', '-', re.sub(r'[^\w\s-]', '', title).strip().lower()) for title in headings}
+            if unquote(parts.fragment) not in anchors:
+                raise ValueError('Relocated user README link has a missing heading: ' + link)
+    return members
+
+
+def check(package=PACKAGE, *, sources=None):
+    """Check reviewed repository inputs without writing any files."""
+    if sources is None:
+        sources = capture_sources(package)
+    release = manifest_for(sources)
+    readme = sources['README.md']
+    if readme != versioned_readme(readme, release['package_version']):
+        raise ValueError('User README package version differs from VERSION in ' + RUNTIME)
+    if sources['settings.json'] != sources['configuration-examples/default.json']:
+        raise ValueError('settings.json differs from the reviewed configuration-examples/default.json.')
+    for name, canonical in ENTRYPOINTS.items():
+        if name == 'README.md':
+            continue
+        mirror = source_file(package.parent, name)
+        if mirror.read_bytes() != sources[canonical]:
+            raise ValueError('Root launcher differs from its canonical copy: ' + name)
+        if name == 'Start macOS.command' and os.name == 'posix':
+            for path in (mirror, package / canonical):
+                if not path.stat().st_mode & stat.S_IXUSR:
+                    raise ValueError('macOS Start launcher is missing its executable bit: ' + str(path))
+    data = manifest_bytes(release)
+    release_members(sources, readme, data)
+    recorded = source_file(package, MANIFEST).read_bytes()
+    if recorded != data:
+        actual = json.loads(recorded)
+        entries = actual.get('files', []) if isinstance(actual, dict) else []
+        if not isinstance(entries, list):
+            entries = []
+        by_name = {entry['source']: entry for entry in entries
+                   if isinstance(entry, dict) and isinstance(entry.get('source'), str)}
+        expected = {entry['source']: entry for entry in release['files']}
+        changed = sorted(name for name in expected.keys() | by_name.keys() if by_name.get(name) != expected.get(name))
+        detail = ' Affected inputs: ' + ', '.join(changed) + '.' if changed else ''
+        raise ValueError('Package manifest drift in inventory, mappings, versions or source hashes.' + detail)
+    return len(INVENTORY)
+
+
+def require_absent(path):
+    if os.path.lexists(path):
+        raise ValueError('Release destination already exists: ' + str(path))
+
+
+def member_mode(name):
+    return 0o100755 if name == 'Start macOS.command' else 0o100644
+
+
+def stage_archive(path, version, members):
+    prefix = 'Code-AI-Setup-' + version + '/'
+    with path.open('xb') as stream, zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for name, content in sorted(members.items()):
+            info = zipfile.ZipInfo(prefix + name, date_time=ZIP_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = member_mode(name) << 16
+            archive.writestr(info, content)
+    data = path.read_bytes()
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if archive.namelist() != [prefix + name for name in sorted(members)]:
+            raise ValueError('Staged ZIP member paths differ from the release inventory.')
+        for info in archive.infolist():
+            name = info.filename[len(prefix):]
+            if (info.date_time != ZIP_TIMESTAMP or info.create_system != 3
+                    or info.external_attr >> 16 != member_mode(name) or info.compress_type != zipfile.ZIP_DEFLATED):
+                raise ValueError('Unexpected staged ZIP metadata: ' + info.filename)
+            if archive.read(info) != members[name]:
+                raise ValueError('Staged ZIP content differs from verified snapshot: ' + info.filename)
+    return hashlib.sha256(data).hexdigest()
+
+
+def publish(output, sidecar, stage, version, members):
+    stage.mkdir(mode=0o700)
+    archive = stage / 'candidate.zip'
+    checksum = stage / 'candidate.zip.sha256'
+    try:
+        sha256 = stage_archive(archive, version, members)
+        data = (sha256 + '  ' + output.name + '\n').encode('utf-8')
+        with checksum.open('xb') as stream:
+            stream.write(data)
+        if checksum.read_bytes() != data:
+            raise ValueError('Staged checksum verification failed.')
+        require_absent(output)
+        require_absent(sidecar)
+        # Hard links publish complete files with no replacement, even on a racing create.
+        try:
+            os.link(archive, output)
+            os.link(checksum, sidecar)
+        except OSError as exc:
+            raise ValueError('Could not link the staged files to absent destinations: ' + str(exc)) from exc
+        checksum.unlink()
+        archive.unlink()
+        stage.rmdir()
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, KeyboardInterrupt) as exc:
+        message = ('Release output incomplete. Inspect ' + str(stage) + ' and any final files before retrying. '
+                   'Cause: ' + str(exc))
+        if isinstance(exc, KeyboardInterrupt):
+            raise KeyboardInterrupt(message) from exc
+        raise ValueError(message) from exc
+
+
+def build(output=None, package=PACKAGE, *, sources=None):
+    if sources is None:
+        sources = capture_sources(package)
+    release = manifest_for(sources)
+    version = release['package_version']
+    original = sources['README.md']
+    readme = versioned_readme(original, version)
+    data = manifest_bytes(release)
     if output is not None:
-        # One versioned enclosing folder keeps the package together with any extractor.
-        prefix = 'Code-AI-Setup-' + release['package_version'] + '/'
-        # Exclusive creation. Normalized timestamps make the release content reproducible.
-        with output.open('xb') as stream, zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as archive:
-            members = {'WORKSPACE_SETUP/' + name: name for name in INVENTORY + ['package-manifest.json']}
-            members.update(ENTRYPOINTS)
-            for member, name in sorted(members.items()):
-                info = zipfile.ZipInfo(prefix + member, date_time=(1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.create_system = 3
-                info.external_attr = (0o100755 if member == 'Start macOS.command' else 0o100644) << 16
-                content = (package / name).read_bytes()
-                if member == 'README.md':
-                    content = outer_readme(content)
-                archive.writestr(info, content)
-        with sidecar.open('x', encoding='utf-8') as stream:
-            stream.write(hashlib.sha256(output.read_bytes()).hexdigest() + '  ' + output.name + '\n')
+        output = Path(output)
+        if not output.is_absolute() or not output.parent.is_dir() or any(c in output.name for c in '\r\n'):
+            raise ValueError('Release output must be an absolute path with an existing parent and a single-line filename.')
+        sidecar = output.with_name(output.name + '.sha256')
+        stage = output.with_name(output.name + '.incomplete')
+        for path in (output, sidecar, stage):
+            require_absent(path)
+        members = release_members(sources, readme, data)
+    if readme != original:
+        path = source_file(package, 'README.md')
+        if path.read_bytes() != original:
+            raise ValueError('User README changed during release preparation; review and retry.')
+        path.write_bytes(readme)
+    path = package / MANIFEST
+    if os.path.lexists(path):
+        path = source_file(package, MANIFEST)
+        if path.read_bytes() != data:
+            path.write_bytes(data)
+    else:
+        with path.open('xb') as stream:
+            stream.write(data)
+    if output is not None:
+        publish(output, sidecar, stage, version, members)
     return len(INVENTORY)
 
 
 def main(argv=None):
     try:
-        _, _, minimum = release_metadata()
+        runtime_path = source_file(PACKAGE, RUNTIME)
+        runtime_bytes = runtime_path.read_bytes()
+        version, _, minimum = parse_release_metadata(runtime_bytes, runtime_path)
         requirement = 'Python ' + '.'.join(map(str, minimum)) + '+'
         parser = argparse.ArgumentParser(description=__doc__, epilog='Requires an installed ' + requirement + '.')
-        destination = parser.add_mutually_exclusive_group()
-        destination.add_argument('--output', help='New absolute ZIP path with a custom filename')
-        destination.add_argument('--output-dir', help='Existing absolute directory; use the versioned default ZIP filename')
+        action = parser.add_mutually_exclusive_group()
+        action.add_argument('--check', action='store_true', help='Verify reviewed repository inputs without writing')
+        action.add_argument('--output', help='New absolute ZIP path with a custom filename')
+        action.add_argument('--output-dir', help='Existing absolute directory; use the versioned default ZIP filename')
         if sys.version_info < minimum:
             parser.error(requirement + ' is required. Select an approved newer interpreter.')
         args = parser.parse_args(argv)
-        output = default_output(args.output_dir) if args.output_dir is not None else args.output
-        print('Release manifest built for', build(output), 'allowlisted user-package input files.')
+        sources = capture_sources(PACKAGE, runtime_bytes)
+        if args.check:
+            print('Release inputs verified for', check(sources=sources), 'allowlisted user-package files.')
+            return 0
+        output = args.output
+        if args.output_dir is not None:
+            output = Path(args.output_dir) / ('code-ai-workspace-' + version + '-macos-pilot.zip')
+        print('Release manifest built for', build(output, sources=sources), 'allowlisted user-package input files.')
         if output is not None:
             print('ZIP:', output)
             print('Checksum:', str(output) + '.sha256')
@@ -211,6 +369,9 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         print('Error: ' + str(exc), file=sys.stderr)
         return 1
+    except KeyboardInterrupt as exc:
+        print(str(exc) or 'Release operation interrupted.', file=sys.stderr)
+        return 130
 
 
 if __name__ == '__main__':

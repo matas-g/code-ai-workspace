@@ -82,7 +82,15 @@ python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py
 
 This prepares the user README's package-version label and the source manifest hashes inside `WORKSPACE_SETUP/`. It mutates those files and is not a read-only integrity check. Review the prepared diff. Preparation never rewrites the repository README, design or other maintenance documents. The old `--sync-project-docs` option has been removed with document mirroring; historical commands remain evidence for their original versions.
 
-The builder and tests remain available in the checkout; end users do not need them in the installation ZIP. Refreshing hashes is deliberate release preparation, not a workaround for unexplained drift.
+To verify the reviewed checkout without changing hashes, run:
+
+```sh
+python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py --check
+```
+
+The check reports drift in the prepared manifest, user README version and relocated links, and Start launcher mirrors. The root launchers must be beside `WORKSPACE_SETUP/`. The official `settings.json` must match the reviewed `configuration-examples/default.json` byte for byte. A local user can still edit extracted settings before setup. Use `--check` before preparing hashes when investigating drift, and again on the prepared checkout before packaging an official release.
+
+The builder and tests stay in the checkout. Refreshing hashes is deliberate release preparation.
 
 ## Build and check an installation ZIP
 
@@ -90,11 +98,13 @@ The builder and tests remain available in the checkout; end users do not need th
 python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py --output-dir ABSOLUTE_RELEASE_DIRECTORY
 ```
 
-Use an existing absolute directory. The default name is `code-ai-workspace-<version>-macos-pilot.zip`; `--output ABSOLUTE_NEW_ZIP` accepts a custom filename. Existing ZIP/checksum destinations are refused. For development verification, use a directory under `_tmp/` and do not replace the published artifact.
+Use an existing absolute directory. The default name is `code-ai-workspace-<version>-macos-pilot.zip`. `--output ABSOLUTE_NEW_ZIP` accepts a custom filename. For development verification, use a directory under `_tmp/`.
+
+The builder stages and verifies both output files in a sibling `<ZIP>.incomplete` directory, then creates the final ZIP and checksum using same-filesystem hard links to absent names. The output volume must support hard links. If writing, verification or publication fails, inspect the stage and any final files before retrying. A failure between the two links can leave a verified final ZIP alongside the stage. Compare the staged checksum and archive to the final files before reconciling them, and use a fresh absent output path if the existing files have uncertain provenance.
 
 The archive contains one enclosing `Code-AI-Setup-<version>/` folder: a user README, two Start launchers and the allowlisted `WORKSPACE_SETUP/` inputs. It excludes maintenance documents, project-local skills, the test suite, release builder, the installer source's development `.gitignore` and redundant entrypoint source copies. The separate generated-workspace ignore template remains in the daily payload. No contributor document is needed to initialize it.
 
-Before release, verify member paths, hashes, executable metadata, checksum and user-document links. Extract the exact candidate and exercise default/custom-name setup, validation, refresh and ticket operations. Move the complete generated tree, remove the extracted installer and repeat daily commands from another working directory. Check that generated file inventory remains the intended daily-only set.
+Before release, run the read-only check and verify member paths, hashes, executable metadata, checksum and user-document links. Extract the exact candidate and exercise default/custom-name setup, validation, refresh and ticket operations. Move the complete generated tree, remove the extracted installer and repeat daily commands from another working directory. Check the generated inventory. Record the interpreter, platform and compression library when comparing builds byte for byte.
 
 Add a dated entry to the release notes for shipped user-visible changes, newest first. Review the compatibility page against recorded platform checks and update affected workarounds. Verify that the extracted README links to both pages and that they link to each other. Keep installation procedures in the setup guide and detailed test evidence in the validation report.
 

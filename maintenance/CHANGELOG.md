@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add read-only release input verification and build release ZIPs from one verified snapshot ([#13](https://github.com/matas-g/code-ai-workspace/issues/13)). Stage and verify the ZIP and checksum before publishing to absent names.
 - Bind Copilot refresh to the approved plan ID and recheck between registration and workspace updates ([#6](https://github.com/matas-g/code-ai-workspace/issues/6)). Expose actual paths for summaries and launcher recovery, and report which changes were saved if refresh stops partway through.
 - Build setup plans from the same package bytes that passed verification ([#7](https://github.com/matas-g/code-ai-workspace/issues/7)). Interactive setup installs the reviewed plan and settings and refuses manifest changes before creation.
 - Preserve ordinary POSIX permission bits during ticket archive and restore ([#5](https://github.com/matas-g/code-ai-workspace/issues/5)). Copy with owner-only permissions, then restore the source mode bits after byte verification. Keep marked partial transfers available for manual recovery.
