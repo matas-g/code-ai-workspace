@@ -146,6 +146,10 @@ def json_bytes(value):
 
 
 def load_json(path, boundary=None):
+    return parse_json(file_bytes(path, boundary), path)
+
+
+def parse_json(data, path):
     def pairs(items):
         obj = {}
         for k, v in items:
@@ -154,7 +158,7 @@ def load_json(path, boundary=None):
             obj[k] = v
         return obj
     try:
-        return json.loads(file_bytes(path, boundary), object_pairs_hook=pairs,
+        return json.loads(data, object_pairs_hook=pairs,
                           parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
     except (ValueError, UnicodeError) as exc:
         raise WorkspaceError("Invalid JSON in " + str(path) + ": " + str(exc), 2) from exc

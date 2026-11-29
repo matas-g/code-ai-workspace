@@ -339,7 +339,7 @@ Manifest schema 1 declares `package_version`, `design_version`, `minimum_python`
 
 Only the exact `settings.json` source entry may have `mutable: true`. Its initial byte hash records the shipped default, but initialization permits user edits and validates their schema. Every other listed input must match its hash before creation. Do not require users to rebuild a manifest to customize settings. A supplied `--config` file is parsed/validated separately. Integrity hashes are local baselines, not authenticity signatures or OS security controls.
 
-The installer reads source files and renders the small deployment plan in memory, then copies only destination-mapped daily assets. No source payload baseline is installed. Deployed user-owned skills/templates can be customized and backed up; reviewed changes may be proposed manually for a future product release.
+The installer reads each manifest-listed source once into a read-only mapping of byte strings, validates the immutable inputs and renders the deployment plan from those same bytes. If the selected settings are the packaged `settings.json`, its earlier read supplies the snapshot entry. Setup writes only the destination-mapped assets and generated files. No source payload baseline is installed. Deployed user-owned skills/templates can be customized and backed up; reviewed changes may be proposed manually for a future product release.
 
 ## 7. VS Code workspaces
 
@@ -443,7 +443,7 @@ workspace_manager.py --version
 ```
 
 - `plan` reads package/configuration and produces the complete directory/file plan; it writes nothing.
-- `init` without `--apply` fails with usage guidance; it never silently executes after preview.
+- `init` without `--apply` fails with usage guidance. Each direct `plan` or `init --apply` invocation takes its own verified snapshot. Use interactive setup to approve and install one preview in the same run.
 Human-readable validation/audit reports share the Start/refresh terminal formatter. Show the result and severity counts first, then nonempty Errors, Warnings, Manual checks and Notes sections in that order. Group changed editable local/user files with a concise explanation that intentional edits are normal; do not downgrade generated/framework drift errors. Preserve complete paths and wrap prose. Setup validation uses the same report layout. `--format json` retains the structured report and exit codes, and saved audit reports remain JSON with a location confirmation in text mode. Other direct commands retain JSON output.
 
 - `plan`/`init` belong only to source `WORKSPACE_SETUP/scripts/workspace.py`. Daily commands belong only to installed `<ai_work>/tools/workspace_manager.py`; they derive the AI/root locations from that script, validate local state and refuse incomplete/mismatched locations.
@@ -477,7 +477,7 @@ Two reviewed launchers sit inside the enclosing `Code-AI-Setup-<version>/` folde
 
 The shared orchestrator first parses/fixes the effective config from `WORKSPACE_SETUP/settings.json` (or `--config`) and shows its absolute path. Explain every configurable value, effective target and fixed internal paths. Ask whether these settings are acceptable, then exit with internal code `4` on `n`/`no` or EOF. Enter continues to the read-only preview. Wrappers translate this to a clean immediate exit and skip their console retention. On macOS the finished window may remain due to Terminal profile settings; do not change them. Invalid answers reprompt.
 
-After settings acceptance, run the same read-only `plan`, display all created directories/files including local state, and ask separately for creation confirmation. Accept only case-insensitive trimmed `y`/`yes`. Declining this second prompt creates nothing and retains the console. With approval, ensure the manifest has not changed since preview, refuse an occupied target, initialize and validate in-process. Read settings once; all output and creation use those frozen values. No unattended `--yes` option exists.
+After settings acceptance, prepare the read-only plan, display all created directories/files including local state, and ask separately for creation confirmation. Accept only case-insensitive trimmed `y`/`yes`. Declining this second prompt creates nothing and retains the console. With approval, compare the current manifest to the bytes parsed for the preview, then recheck the target and create it exclusively. Write the already rendered plan and validate in-process. All output and creation use the settings validated before the first prompt. No unattended `--yes` option exists.
 
 Wrappers retain output on success, preview cancellation and all failures until the user types `q`/`quit` or closes the window manually. Blank/unrecognized input must not dismiss logs or execute commands. Windows ends the launched command file; macOS exits cleanly and lets the existing Terminal profile control physical closure. Do not introduce Terminal automation, permission requests, profile changes or commands that close unrelated sessions. Print the interpreter, effective target, progress, result and manual work; no logs are saved automatically. Missing Python or blocked launchers require manual handling under existing policy.
 

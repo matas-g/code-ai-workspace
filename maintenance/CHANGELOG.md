@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Build setup plans from the same package bytes that passed verification ([#7](https://github.com/matas-g/code-ai-workspace/issues/7)). Interactive setup installs the reviewed plan and settings and refuses manifest changes before creation.
 - Preserve ordinary POSIX permission bits during ticket archive and restore ([#5](https://github.com/matas-g/code-ai-workspace/issues/5)). Copy with owner-only permissions, then restore the source mode bits after byte verification. Keep marked partial transfers available for manual recovery.
 - Require a manually installed, approved Python 3.12 or later for new installations ([#11](https://github.com/matas-g/code-ai-workspace/issues/11)). Align setup, daily commands, launchers and manifest metadata. Older interpreters receive the requirement before setup or daily commands write files. Existing workspaces retain their installed tools and original Python requirement.
 

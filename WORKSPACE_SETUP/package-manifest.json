@@ -6,7 +6,7 @@
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "c60d6ae68d99f84a16bf2600380b80c0c6b166745cce985745a678414a0b6db1",
+      "sha256": "d89c0362f41cf6ed9be4bcbf704af6ef1f70df2e97d5b3c3e354dd02e1d11909",
       "destinations": []
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "source": "SETUP_GUIDE.md",
-      "sha256": "db0193002ec2f89763b328b6fdf7ac60f7de65f80ba5ece719071725e98fbb23",
+      "sha256": "4f22c75fbc8f14bb8de0b4e9b5d06e1d7261af491fa5a917820f26def609be1b",
       "destinations": []
     },
     {
@@ -336,7 +336,7 @@
     },
     {
       "source": "scripts/start.py",
-      "sha256": "faf4a5a3b2bca167148dfe474c314cbba2fcac274561304e81bf47cadd112bfb",
+      "sha256": "dd481c8c9e7c09b6094e7e982bc00f54c8b0eccdbd1408427a240bb17be192c2",
       "destinations": []
     },
     {
@@ -365,12 +365,12 @@
     },
     {
       "source": "scripts/workspace.py",
-      "sha256": "1e1a94c9722510109376c7a7485fef276db1ee2b602027973c21a0c43c37680a",
+      "sha256": "62d8eb38f457a2bcf8557fa988e3b7d0852db74cd71b8b856656f405f16a7a59",
       "destinations": []
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "96014b8a690bbc22866427a20ed7029a7384d588db7c645e375d004d00c42cff",
+      "sha256": "55517f2fb62107d1df0e4c062d648a42af5f9e01982ecd5713be4fd471cc051b",
       "destinations": [
         {
           "directory_id": "ai_work",

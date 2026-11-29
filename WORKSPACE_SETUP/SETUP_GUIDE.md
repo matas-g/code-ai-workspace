@@ -62,13 +62,15 @@ Windows JSON requires doubled backslashes:
 
 The result is a new `root_folder_name` child. In command examples, `<ai_work>` means `directories.ai_work`; `<root_folder_name>` and `<vscode_workspace_name>` mean their corresponding settings. Setup prints actual paths, and generated guides use your chosen names. `WORKSPACE_SETUP`, `settings.json`, `ide_configs/`, `tools/` and other internal paths are fixed.
 
-Settings are frozen before confirmation; changes made during the run require a relaunch. Existing destinations are always refused, even empty ones.
+Setup reads and validates the selected settings before review. You can edit `settings.json` or supply `--config FILE` without rebuilding hashes. Relaunch setup to use edits made during a run. Existing destinations are always refused, even empty ones.
 
 ### Confirmation and terminal behavior
 
 The capitalized choice is the Enter default: `[Y/n]` continues to preview; `[y/N]` cancels creation or refresh writes. Short/full answers are accepted, invalid input repeats the prompt, and EOF always cancels. Refresh offers `remove-missing` explicitly when missing registrations exist; see the generated root README for those choices.
 
 Declining settings exits before preview. Success, preview cancellation and errors retain launcher output until `q`/`quit` or manual closure; blank/unknown input keeps it visible and cannot execute commands. Quitting does not change the displayed operation result. On macOS, the existing [Terminal profile](https://support.apple.com/guide/terminal/trmlshll/mac) controls whether the finished window closes physically; setup never changes it.
+
+After creation approval, setup uses the verified package bytes and settings from that preview. It asks you to relaunch if the package manifest changed during or after preview.
 
 ## After setup
 
@@ -119,7 +121,7 @@ Then, from the **generated development root**, replace `<ai_work>` with your con
 python3 -I -S -B "<ai_work>/tools/workspace_manager.py" validate
 ```
 
-The clickable flow validates automatically. Direct commands exit normally and do not retain the terminal. Daily command examples, JSON output and report options belong in the generated DAILY_WORK.md and subcommand `--help`.
+The clickable flow validates automatically. The direct `plan` and `init --apply` commands each verify the inputs available to that invocation. Use the clickable flow or `start.py` to approve and install one preview in the same run. Direct commands exit normally and do not retain the terminal. Daily command examples, JSON output and report options belong in the generated DAILY_WORK.md and subcommand `--help`.
 
 ## Troubleshooting and verification limits
 

@@ -3,12 +3,15 @@
 import sys
 sys.dont_write_bytecode = True
 import argparse
+from collections.abc import Mapping
 import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+from types import MappingProxyType
+from typing import NamedTuple
 from urllib.parse import quote
 
 PACKAGE = Path(__file__).absolute().parent.parent
@@ -19,15 +22,27 @@ spec.loader.exec_module(runtime)
 for _name in (
     "VERSION", "DESIGN_VERSION", "DEFAULT_ROOT_FOLDER_NAME", "DEFAULTS", "FIXED", "MARKER", "RESERVED", "TOKEN",
     "WorkspaceError", "present", "safe", "relative", "below", "file_bytes", "digest", "json_bytes",
-    "load_json", "keys", "validate_config", "folder_map", "mapping_path", "workspace_bytes",
+    "load_json", "parse_json", "keys", "validate_config", "folder_map", "mapping_path", "workspace_bytes",
     "exclusive", "atomic_update", "validate_root", "installed", "audit_root", "refresh", "metadata", "expected_files", "vscode_workspace_path",
 ):
     globals()[_name] = getattr(runtime, _name)
 
 
+class InstallationPlan(NamedTuple):
+    target: Path
+    files: Mapping[str, tuple[bytes, str]]
+    directories: tuple[str, ...]
+    pending_manual: tuple[str, ...]
+    manifest_hash: str
+
+
 def read_settings(package, config_file=None):
-    path = Path(config_file).absolute() if config_file else package / "settings.json"
-    return validate_config(load_json(path)), path
+    default_path = package / "settings.json"
+    path = Path(config_file).absolute() if config_file else default_path
+    data = file_bytes(path)
+    config = validate_config(parse_json(data, path))
+    settings_snapshot = data if path == default_path else None
+    return config, path, settings_snapshot
 
 def resolve_target(config, override=None, cwd=None):
     """Location is setup-only; relative locations are anchored to the launch working directory."""
@@ -50,7 +65,14 @@ def resolve_target(config, override=None, cwd=None):
 
 
 def load_manifest(package):
-    manifest = load_json(package / "package-manifest.json", package)
+    manifest, _, _ = read_package(package)
+    return manifest
+
+
+def read_package(package, settings_snapshot=None):
+    manifest_path = package / "package-manifest.json"
+    manifest_bytes = file_bytes(manifest_path, package)
+    manifest = parse_json(manifest_bytes, manifest_path)
     keys(manifest, ("schema_version", "package_version", "design_version", "minimum_python", "files", "directories"),
          ("schema_version", "package_version", "design_version", "minimum_python", "files", "directories"))
     if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1 or manifest["package_version"] != VERSION or manifest["design_version"] != DESIGN_VERSION:
@@ -60,6 +82,7 @@ def load_manifest(package):
     if not isinstance(manifest["files"], list) or not isinstance(manifest["directories"], list):
         raise WorkspaceError("Invalid package manifest schema.", 2)
     seen = set()
+    sources = {}
     for entry in manifest["files"]:
         keys(entry, ("source", "sha256", "destinations", "mutable"), ("source", "sha256", "destinations"))
         source = str(relative(entry["source"]))
@@ -68,13 +91,17 @@ def load_manifest(package):
         seen.add(source.casefold())
         if not isinstance(entry["sha256"], str) or not re.fullmatch("[0-9a-f]{64}", entry["sha256"]):
             raise WorkspaceError("Invalid package file hash.", 2)
-        data = file_bytes(below(package, source), package)
+        if source == "settings.json" and settings_snapshot is not None:
+            data = settings_snapshot
+        else:
+            data = file_bytes(below(package, source), package)
         if entry.get("mutable", False) and source != "settings.json":
             raise WorkspaceError("Only settings.json may be mutable.", 2)
         if type(entry.get("mutable", False)) is not bool:
             raise WorkspaceError("Invalid mutable flag.", 2)
         if not entry.get("mutable", False) and digest(data) != entry["sha256"]:
             raise WorkspaceError("Package integrity mismatch: " + source)
+        sources[source] = data
         if not isinstance(entry["destinations"], list):
             raise WorkspaceError("Invalid manifest destinations.", 2)
         for dest in entry["destinations"]:
@@ -82,10 +109,15 @@ def load_manifest(package):
             if dest["directory_id"] not in set(DEFAULTS) | set(FIXED) or dest["render"] not in ("copy", "markdown") or dest["owner"] not in ("framework", "generated", "user"):
                 raise WorkspaceError("Unsupported manifest mapping.", 2)
             relative(dest["relative_path"])
-    return manifest
+    return manifest, MappingProxyType(sources), digest(manifest_bytes)
 
 
 def plan(package, target, config):
+    prepared = prepare_installation(package, target, config)
+    return dict(prepared.files), list(prepared.directories), list(prepared.pending_manual)
+
+
+def prepare_installation(package, target, config, settings_snapshot=None):
     target = safe(Path(target))
     if present(target):
         raise WorkspaceError("Target already exists; choose a new directory: " + str(target), 2)
@@ -96,7 +128,7 @@ def plan(package, target, config):
     name = target.name
     if name.endswith((" ", ".")) or re.search(r'[<>:"|?*\x00-\x1f]', name) or RESERVED.fullmatch(name.split(".")[0]):
         raise WorkspaceError("Target basename is not portable.", 2)
-    manifest = load_manifest(package)
+    manifest, sources, manifest_hash = read_package(package, settings_snapshot)
     mapping = folder_map(config)
     tokens = dict(config["directories"])
     tokens.update({k + "_link": quote(v, safe="/") for k, v in config["directories"].items()})
@@ -111,7 +143,7 @@ def plan(package, target, config):
         names.add(path.casefold())
         output[path] = (data, owner)
     for entry in manifest["files"]:
-        data = file_bytes(below(package, entry["source"]), package)
+        data = sources[entry["source"]]
         for dest in entry["destinations"]:
             rendered = data
             if dest["render"] == "markdown":
@@ -153,12 +185,20 @@ def plan(package, target, config):
             raise WorkspaceError("File/directory destination collision.", 2)
     if {path: owner for path, (_, owner) in output.items()} != expected_files(config):
         raise WorkspaceError("Deployment mappings differ from the reviewed runtime layout.", 2)
-    return output, sorted(directories, key=lambda x: (len(PurePosixPath(x).parts), x)), pending
+    ordered_directories = sorted(directories, key=lambda x: (len(PurePosixPath(x).parts), x))
+    return InstallationPlan(target, MappingProxyType(output), tuple(ordered_directories), tuple(pending), manifest_hash)
 
 
 def initialize(package, target, config):
-    output, directories, pending = plan(package, target, config)
-    root = Path(target)
+    return apply_installation(prepare_installation(package, target, config), config)
+
+
+def apply_installation(prepared, config):
+    root = safe(prepared.target)
+    if not root.parent.is_dir():
+        raise WorkspaceError("Target parent must already exist.", 2)
+    output = prepared.files
+    directories = list(prepared.directories)
     try:
         root.mkdir()
     except FileExistsError as exc:
@@ -188,7 +228,7 @@ def initialize(package, target, config):
         atomic_update(sp, json_bytes(state), root, before)
         safe(root / MARKER, root).unlink()
         return {"status": "initialized", "target": str(root), "files_created": len(output) + 1,
-                "pending_manual": pending + manual_steps(config)}
+                "pending_manual": list(prepared.pending_manual) + manual_steps(config)}
     except (OSError, WorkspaceError, ValueError) as exc:
         raise WorkspaceError("Initialization incomplete; retained target for manual inspection. Choose another target or remove it manually after inspection. Cause: " + str(exc), 3) from exc
 
@@ -216,16 +256,16 @@ def build_parser():
 
 def execute(args, package=None):
     package = safe(package or PACKAGE)
-    config, _ = read_settings(package, args.config)
+    config, _, settings_snapshot = read_settings(package, args.config)
     target = resolve_target(config, args.target)
+    prepared = prepare_installation(package, target, config, settings_snapshot)
     if args.command == "init":
-        return initialize(package, target, config), 0
-    files, dirs, pending = plan(package, target, config)
-    return {"status": "preview-only", "target": str(target), "directories": dirs,
-            "files": [{"path": path, "owner": owner} for path, (_, owner) in sorted(files.items())] +
+        return apply_installation(prepared, config), 0
+    return {"status": "preview-only", "target": str(target), "directories": list(prepared.directories),
+            "files": [{"path": path, "owner": owner} for path, (_, owner) in sorted(prepared.files.items())] +
                      [{"path": metadata(config, "installed-state.json"), "owner": "local"}],
             "transient_files": [MARKER, metadata(config, ".installed-state.<unique>.tmp")],
-            "pending_manual": pending + manual_steps(config)}, 0
+            "pending_manual": list(prepared.pending_manual) + manual_steps(config)}, 0
 
 
 def main(argv=None):

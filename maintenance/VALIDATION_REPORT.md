@@ -3,6 +3,16 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased installer snapshot — issue #7 — 29 November 2026
+
+Implemented [#7](https://github.com/matas-g/code-ai-workspace/issues/7) from `2027147`. On the baseline, a deterministic edit after reading a package SVG for hashing caused direct `init --apply` to install the replacement bytes. The same regression now verifies the original SVG is installed and its hash is recorded in installed state.
+
+- macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. Eight focused tests passed in 1.056 seconds. All 131 tests passed in the isolated package in 22.065 seconds, with no skips.
+- Interactive tests removed an asset after preview and verified installation used the previewed bytes. A manifest edit during preview or at confirmation stopped setup before target creation. Edits to default and explicitly selected settings at both prompts left the reviewed configuration in use. Valid pre-launch setting edits still worked without preparing new hashes.
+- The isolated suite also checked read-only preview, concurrent target refusal, incomplete-result retention, manifest integrity, and installed commands after relocation and installer removal. Manifest preparation produced identical source and isolated package inputs. Raw suite results are in `_tmp/issue-7-final.NkJnWm/full-suite.log`.
+
+This evidence covers the source installer and its in-process setup flow. Native launcher GUI and Windows behavior were outside this verification. Release-builder snapshot work remains tracked in #13, and the published 0.1.23 ZIP retains its original installer.
+
 ## Unreleased ticket transfer permissions — issue #5 — 29 November 2026
 
 Implemented [#5](https://github.com/matas-g/code-ai-workspace/issues/5) from `7418eee`. On macOS 27.2.1 (26B131), arm64, the baseline reproduced a `0700` ticket and attachment directory becoming `0755` and a `0600` attachment becoming `0644` under umask `022`, with the source removed.

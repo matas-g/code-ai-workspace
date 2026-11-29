@@ -119,7 +119,7 @@ def run(package=PACKAGE, target=None, config_file=None, input_fn=input, output=p
     c.text("Python " + sys.version.split()[0])
     c.path(sys.executable)
     try:
-        config, config_path = w.read_settings(package, config_file)
+        config, config_path, settings_snapshot = w.read_settings(package, config_file)
         target = w.resolve_target(config, target)
         if w.present(target):
             raise w.WorkspaceError("Target already exists; choose a new directory: " + str(target), 2)
@@ -130,24 +130,23 @@ def run(package=PACKAGE, target=None, config_file=None, input_fn=input, output=p
             c.text("Edit " + str(config_path) + " and launch setup again. Exiting setup now.")
             return SETTINGS_DECLINED
         c.heading("[2/4] Preview (read-only)")
-        files, directories, pending = w.plan(package, target, config)
-        manifest_hash = w.digest(w.file_bytes(package / "package-manifest.json", package))
+        prepared = w.prepare_installation(package, target, config, settings_snapshot)
         c.text("Destination:")
         c.path(target)
-        c.heading("Folders (" + str(len(directories)) + ") - all inside " + target.name + "/")
-        for path in directories:
+        c.heading("Folders (" + str(len(prepared.directories)) + ") - all inside " + target.name + "/")
+        for path in prepared.directories:
             output("  + " + path + "/")
-        c.heading("Files (" + str(len(files) + 1) + ") - all inside " + target.name + "/")
-        for path in sorted(list(files) + [w.metadata(config, "installed-state.json")]):
+        c.heading("Files (" + str(len(prepared.files) + 1) + ") - all inside " + target.name + "/")
+        for path in sorted(list(prepared.files) + [w.metadata(config, "installed-state.json")]):
             output("  + " + path)
         c.blank()
         c.text("Nothing has been created yet.")
         if not confirm(input_fn, output):
             return 0
-        if w.digest(w.file_bytes(package / "package-manifest.json", package)) != manifest_hash:
+        if w.digest(w.file_bytes(package / "package-manifest.json", package)) != prepared.manifest_hash:
             raise w.WorkspaceError("Package manifest changed after preview; rerun and review again.")
         c.heading("[3/4] Creating the development folder")
-        result = w.initialize(package, target, config)
+        result = w.apply_installation(prepared, config)
         c.text("Created " + str(result["files_created"]) + " files.", "  ")
         c.heading("[4/4] Validating the development folder")
         report, code = w.runtime.execute(argparse.Namespace(command="validate", format="text"), target / config["directories"]["ai_work"])

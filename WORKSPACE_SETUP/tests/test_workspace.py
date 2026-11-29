@@ -492,6 +492,31 @@ class WorkspaceTests(unittest.TestCase):
             w.initialize(package, self.target, self.config)
         self.assertFalse(self.target.exists())
 
+    def test_init_renders_from_the_same_asset_bytes_it_verified(self):
+        relative_asset = 'examples/example-guide/assets/example-diagram.svg'
+        asset = self.source / 'payload/knowledge' / relative_asset
+        reviewed = asset.read_bytes()
+        replacement = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+        read_bytes = w.file_bytes
+
+        def change_after_read(path, boundary=None):
+            data = read_bytes(path, boundary)
+            if path == asset and data == reviewed:
+                with guard(self.source):
+                    asset.write_bytes(replacement)
+            return data
+
+        args = w.build_parser().parse_args(['init', '--apply', '--target', str(self.target)])
+        with patch.object(w, 'file_bytes', change_after_read), guard(self.target):
+            result, code = w.execute(args, self.source)
+        self.assertEqual((result['status'], code), ('initialized', 0))
+        self.assertEqual(asset.read_bytes(), replacement)
+        deployed = 'KNOWLEDGE_BASE/' + relative_asset
+        self.assertEqual((self.target / deployed).read_bytes(), reviewed)
+        _, _, state = self.live()
+        self.assertEqual(next(entry['sha256'] for entry in state['managed_files'] if entry['path'] == deployed),
+                         w.digest(reviewed))
+
     def test_unknown_placeholder_and_traversing_manifest(self):
         for bad in ['{{not_supported}}', None]:
             package = self.copy_package() if bad else self.work / 'Second Source'
@@ -1760,28 +1785,83 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertFalse(self.target.exists())
         self.assertTrue(any('changed after preview' in x for x in logs))
 
+    def test_interactive_manifest_fingerprint_matches_the_manifest_used_for_preview(self):
+        start = self.starter()
+        initializer = module_at('starter_runtime', self.source / 'scripts/workspace.py')
+        manifest = self.source / 'package-manifest.json'
+        original = manifest.read_bytes()
+        asset = self.source / 'payload/project/overview.md'
+        read_bytes = initializer.file_bytes
+
+        def change_manifest_after_reading_asset(path, boundary=None):
+            data = read_bytes(path, boundary)
+            if path == asset:
+                with guard(self.source):
+                    manifest.write_bytes(original + b' ')
+            return data
+
+        logs = []
+        with (patch.object(start, 'load_workspace', return_value=initializer),
+              patch.object(initializer, 'file_bytes', change_manifest_after_reading_asset), guard('readonly')):
+            code = start.run(self.source, self.target, input_fn=lambda _: 'yes', output=logs.append)
+        self.assertNotEqual(code, 0)
+        self.assertFalse(self.target.exists())
+        self.assertTrue(any('changed after preview' in line for line in logs))
+
+    def test_interactive_uses_reviewed_asset_bytes_when_source_changes_after_preview(self):
+        start = self.starter()
+        relative_asset = 'examples/example-guide/assets/example-diagram.svg'
+        asset = self.source / 'payload/knowledge' / relative_asset
+        reviewed = asset.read_bytes()
+        logs = []
+
+        def alter(prompt):
+            if 'Create the development folder' in prompt:
+                self.assertTrue(any(relative_asset in line for line in logs))
+                self.assertFalse(self.target.exists())
+                with guard(self.source):
+                    asset.unlink()
+            return 'yes'
+
+        with guard(self.target):
+            code = start.run(self.source, self.target, input_fn=alter, output=logs.append)
+        self.assertEqual(code, 0, logs)
+        self.assertFalse(asset.exists())
+        self.assertEqual((self.target / 'KNOWLEDGE_BASE' / relative_asset).read_bytes(), reviewed)
+
     def test_interactive_config_is_frozen_from_preview(self):
         start = self.starter()
-        config = self.work / 'config.json'
-        config.write_bytes(w.json_bytes({'schema_version': 1}))
-        def change_config(_):
-            config.write_bytes(w.json_bytes({'schema_version': 1, 'directories': {'ai_work': 'Unexpected Work'}}))
-            return 'yes'
-        code = start.run(self.source, self.target, config, input_fn=change_config, output=lambda _: None)
-        self.assertEqual(code, 0)
-        self.assertTrue((self.target / 'AI_WORK').is_dir())
-        self.assertFalse((self.target / 'Unexpected Work').exists())
+        for path in (None, self.work / 'config.json'):
+            with self.subTest(path=path):
+                settings = path or self.source / 'settings.json'
+                target = self.work / ('Custom target' if path else 'Default target')
+                settings.write_bytes(w.json_bytes({'schema_version': 1, 'directories': {'ai_work': 'Reviewed Work'}}))
+
+                def change_config(prompt):
+                    with guard(settings.parent):
+                        if 'Use these settings' in prompt:
+                            settings.write_bytes(w.json_bytes({'schema_version': 1, 'directories': {'ai_work': 'Changed Work'}}))
+                        else:
+                            settings.write_bytes(b'invalid JSON after preview')
+                    return 'yes'
+
+                with guard(target):
+                    code = start.run(self.source, target, path, input_fn=change_config, output=lambda _: None)
+                self.assertEqual(code, 0)
+                installed_config = w.load_json(target / 'Reviewed Work/.framework/installation.json')
+                self.assertEqual(installed_config['directories']['ai_work'], 'Reviewed Work')
+                self.assertFalse((target / 'Changed Work').exists())
 
     def test_interactive_validation_error_does_not_print_success(self):
         start = self.starter()
         runtime = module_at('starter_runtime', self.source / 'scripts/workspace.py')
-        original = runtime.initialize
-        def corrupt(package, target, config):
-            result = original(package, target, config)
-            (target / 'AI_WORK/project/overview.md').unlink()
+        original = runtime.apply_installation
+        def corrupt(prepared, config):
+            result = original(prepared, config)
+            (prepared.target / 'AI_WORK/project/overview.md').unlink()
             return result
         logs = []
-        with patch.object(start, 'load_workspace', return_value=runtime), patch.object(runtime, 'initialize', corrupt), guard(self.target):
+        with patch.object(start, 'load_workspace', return_value=runtime), patch.object(runtime, 'apply_installation', corrupt), guard(self.target):
             code = start.run(self.source, self.target, input_fn=lambda _: 'yes', output=logs.append)
         self.assertEqual(code, 1)
         self.assertTrue(any('Validation reported errors' in x for x in logs))
