@@ -5,9 +5,11 @@ These limits apply to the version shown by the setup launcher. For changes betwe
 ## Compatibility
 
 - **Operating systems.** This is a macOS pilot. Native Windows 11 compatibility and some native launcher and terminal behavior still need verification.
-- **Python and filesystem.** Setup and daily tools require a manually installed Python 3.9 or later. Ticket creation requires a local filesystem that supports hard links.
+- **Python and filesystem.** Setup and daily tools require a manually installed, approved Python 3.12 or later. Ticket creation requires a local filesystem that supports hard links.
 - **VS Code and Copilot.** Recorded macOS checks cover Copilot Local context loading, skill use, custom folder names, relocation and daily workflows. Check discovery in your own VS Code and Copilot versions, account and policy settings. Structural validation alone cannot establish that Copilot loaded an instruction or skill.
 - **Other editors.** Shared files and Python tools work independently of VS Code. Project import and Copilot integration need separate testing in each editor.
+
+Workspaces created with the published 0.1.23 pilot or earlier retain their installed tools and original Python requirements. To adopt the new toolkit, arrange an approved interpreter, initialize a fresh folder and transfer approved content manually.
 
 ## Known issues and workarounds
 

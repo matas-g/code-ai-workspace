@@ -19,7 +19,9 @@ The release has one enclosing `Code-AI-Setup-<version>/` folder; an extractor ma
 
 ## Prerequisites
 
-For the VS Code/Copilot workflow, have Python 3.9+, Git and VS Code installed, with GitHub Copilot available in VS Code. Use approved software/accounts and ensure access to the repositories and reference sources you need. Installation, sign-in and access requests remain manual; setup installs nothing and changes no global settings. For other editors, see [Using another IDE](#using-another-ide).
+Setup and daily tools require Python 3.12 or later. If needed, install an approved interpreter manually before launching setup. For the VS Code/Copilot workflow, also have Git, VS Code, GitHub Copilot and access to the repositories and reference sources you need. Setup installs nothing and changes no global settings. For other editors, see [Using another IDE](#using-another-ide).
+
+Existing workspaces retain their installed tools and Python requirements. To adopt the new toolkit, initialize a fresh folder with the supported interpreter and transfer your approved content manually. See the [compatibility guide](COMPATIBILITY.md#compatibility).
 
 ## Settings (optional)
 
@@ -125,7 +127,7 @@ The clickable flow validates automatically. Direct commands exit normally and do
 |---|---|
 | Existing target or incomplete initialization | Inspect retained files; choose a new absent destination. Never initialize over an existing tree or remove partial work blindly |
 | Missing parent or invalid names/configuration | Use an existing native parent; correct JSON, collisions or unsupported names, then relaunch |
-| Missing Python or blocked launcher | Use an installed approved Python 3.9+ directly, or follow your software/admin procedure. Nothing is downloaded and no policy is bypassed |
+| Missing Python or blocked launcher | Use an installed approved Python 3.12+ directly, or follow your software/admin procedure. Nothing is downloaded and no policy is bypassed |
 | OS trust, proxy or certificate restriction | Follow the applicable administrator procedure. Setup changes no trust stores, execution policies or other protections |
 | Permission or path-length failure | Review the reported path, choose an accessible/shorter location if appropriate and inspect any partial target. Setup does not elevate access or change system limits |
 | Missing repositories or unexpected VS Code roots | Check group folders and refresh using the generated root README. Restore missing group directories first |

@@ -4,16 +4,19 @@ launch_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
 cd "$launch_dir" || exit 1
 status=2
 found=no
-for candidate in python3 python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 /usr/bin/python3; do
-    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -I -S -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+for candidate in python3 python3.15 python3.14 python3.13 python3.12; do
+    interpreter=$(command -v "$candidate") || continue
+    # Do not invoke the system shim, which can prompt to install developer tools.
+    [ "$interpreter" != /usr/bin/python3 ] || continue
+    if "$interpreter" -I -S -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' >/dev/null 2>&1; then
         found=yes
-        "$candidate" -I -S -B "$launch_dir/{{ai_work}}/tools/workspace_manager.py" refresh --interactive "$@"
+        "$interpreter" -I -S -B "$launch_dir/{{ai_work}}/tools/workspace_manager.py" refresh --interactive "$@"
         status=$?
         break
     fi
 done
 if [ "$found" = no ]; then
-    printf '\nNo installed Python 3.9+ interpreter was found. Use an approved interpreter; nothing was installed.\n'
+    printf '\nNo installed Python 3.12+ interpreter was found. Use an approved interpreter; nothing was installed.\n'
 fi
 printf '\n------------------------------------------------------------\n'
 printf '  Refresh finished (exit code: %s)\n' "$status"

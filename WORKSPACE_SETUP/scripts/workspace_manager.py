@@ -18,6 +18,10 @@ import uuid
 # Single source for the product version; the maintainer release builder reads it.
 VERSION = "0.1.23"
 DESIGN_VERSION = "1.0"
+# Setup and the release manifest use this policy. Tests check the standalone
+# entry points and launchers that must know it before loading this module.
+MINIMUM_PYTHON = (3, 12)
+MINIMUM_PYTHON_TEXT = ".".join(map(str, MINIMUM_PYTHON))
 AI_ROOT = Path(__file__).absolute().parent.parent
 DEFAULT_ROOT_FOLDER_NAME = "Code-AI"
 DEFAULTS = {
@@ -804,7 +808,7 @@ def show_report(report, command="validate", output=print):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Requires an installed Python " + MINIMUM_PYTHON_TEXT + "+.")
     parser.add_argument("--version", action="version", version=VERSION)
     subs = parser.add_subparsers(dest="command", required=True)
     for command in ("validate", "audit"):
@@ -851,8 +855,8 @@ def execute(args, ai_root=None):
 
 
 def main(argv=None):
-    if sys.version_info < (3, 9):
-        print("Python 3.9+ is required. Select an approved newer interpreter; no software has been installed.", file=sys.stderr)
+    if sys.version_info < MINIMUM_PYTHON:
+        print("Python " + MINIMUM_PYTHON_TEXT + "+ is required. Select an approved newer interpreter. No software has been installed.", file=sys.stderr)
         return 2
     args = build_parser().parse_args(argv)
     try:

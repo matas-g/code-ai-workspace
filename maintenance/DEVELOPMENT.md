@@ -73,6 +73,8 @@ This is test instrumentation, not an OS sandbox. It covers the enumerated audit 
 
 Edit the product version only at `VERSION` in `WORKSPACE_SETUP/scripts/workspace_manager.py`. Change `DESIGN_VERSION` only for a design-version change. Record changelog entries and actual verification explicitly; never relabel historical evidence.
 
+`MINIMUM_PYTHON` in the same file defines the minimum. The initializer checks the manifest against it, and the builder reads it without importing the runtime. When changing it, update the startup guard, standalone ticket helper, launcher probes and user guidance together. The behavioral suite checks the CLI boundaries and launcher policy.
+
 ```sh
 python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py
 ```

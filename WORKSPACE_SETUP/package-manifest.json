@@ -2,11 +2,11 @@
   "schema_version": 1,
   "package_version": "0.1.23",
   "design_version": "1.0",
-  "minimum_python": "3.9",
+  "minimum_python": "3.12",
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "ce4f73fc43272252f58af92c553501ca9a046026cd003c1f0bf44c0099e469d1",
+      "sha256": "1177e5d98131494c8786a5a252a9a0091e9d092a3ebaadcc123a996280d0ee0f",
       "destinations": []
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "source": "SETUP_GUIDE.md",
-      "sha256": "5d93243339efa70493ecc44a29b832a6ea5df717d1cff49b5edacfb2e014b122",
+      "sha256": "db0193002ec2f89763b328b6fdf7ac60f7de65f80ba5ece719071725e98fbb23",
       "destinations": []
     },
     {
@@ -43,7 +43,7 @@
     },
     {
       "source": "launchers/refresh_vscode_workspace Windows.cmd",
-      "sha256": "56e70f40736c09b057528d22e82c2e9c938158935edbf193891bded919f0adfc",
+      "sha256": "997b89b0c60aa8cd49417774b5a062cccc5aaf9dccaccd1293c5716cd39511fd",
       "destinations": [
         {
           "directory_id": "root",
@@ -55,7 +55,7 @@
     },
     {
       "source": "launchers/refresh_vscode_workspace macOS.command",
-      "sha256": "367789fbca3da6eb4e6f828d4c465d2c4874f4bf0945a9f07d2aec7e9b52da9d",
+      "sha256": "9edcc5c30bc838764b99e59d10c6bf61018cc442fbdfd0e824d8142507361d3f",
       "destinations": [
         {
           "directory_id": "root",
@@ -144,7 +144,7 @@
     },
     {
       "source": "payload/root/DAILY_WORK.md",
-      "sha256": "3ac1d1e1ff88ff74bfa6caf0a6a20d74d4db44730bbe5cdca3e2bff7f9199be1",
+      "sha256": "17fcaf8cdb4d17673c6dd07cca63d1bef2fafd4a62a39e81abec180bb0f18f94",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -216,7 +216,7 @@
     },
     {
       "source": "payload/skills/ca-config-audit/SKILL.md",
-      "sha256": "a3c854ce06b1561492c1e5ac6c76d0cb3ef3b4399e718fab91b0d6764f962bb6",
+      "sha256": "42b6cd71b0af5d97cf161bda66562a32fade16f1609e0b81b0ae76cb59b005d5",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -228,7 +228,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-archive/SKILL.md",
-      "sha256": "9fffb627ca1d248acfd7abcd040634f1fc3a4934f216b79874c54ba776957e7d",
+      "sha256": "7de5cb4828886e441b125eb0a09760390a3772a992bcb42e2d448ece4e6c5510",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -240,7 +240,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-init/SKILL.md",
-      "sha256": "22097fadc787be717e140a43e917739ac1a2f2f3f08dd0ad325046fe0b387cc6",
+      "sha256": "f20558a021dfe6eabc36e61e99e95d32142414e199fc197cb36c5f2d80812200",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -252,7 +252,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-init/scripts/ticket.py",
-      "sha256": "3c89c9fe0c7ab6ba8ae858344b48985d8a568fe496a43288b8f55e75c366d78b",
+      "sha256": "debb6bd6740df2748ce22c6fc0f67f505005b872593a3cba961878b54d573d15",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -312,7 +312,7 @@
     },
     {
       "source": "payload/skills/ca-jira-ticket-restore/SKILL.md",
-      "sha256": "80842a074079cf3381422c647aefd2cfd453d81aa97859624dc9df71968ab344",
+      "sha256": "fc4b00e35883b794a23aaae5e46db6393a483c010d1551608515cc21495744a5",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -324,7 +324,7 @@
     },
     {
       "source": "payload/skills/ca-workspace-refresh/SKILL.md",
-      "sha256": "9c5bb51d622687b207c6b67797e141f383e0a6184afe27063ca0093c18e25780",
+      "sha256": "267d41425414417a7975b6b4cfc3af1562a3688baa0fce095274261c6a54484a",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -336,7 +336,7 @@
     },
     {
       "source": "scripts/start.py",
-      "sha256": "d4e7c2123fe0ad840f15c5ee8b3ed718227b69c65708d5758db44211b73edeef",
+      "sha256": "faf4a5a3b2bca167148dfe474c314cbba2fcac274561304e81bf47cadd112bfb",
       "destinations": []
     },
     {
@@ -365,12 +365,12 @@
     },
     {
       "source": "scripts/workspace.py",
-      "sha256": "6019c4878f19352b73c7e9f260a16e373c322606105cc9ea5abb4593a07d9bab",
+      "sha256": "1e1a94c9722510109376c7a7485fef276db1ee2b602027973c21a0c43c37680a",
       "destinations": []
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "601a478df363a35588177df499f3e00ed5397c26df3df62d53b85f319f44e8ee",
+      "sha256": "96014b8a690bbc22866427a20ed7029a7384d588db7c645e375d004d00c42cff",
       "destinations": [
         {
           "directory_id": "ai_work",

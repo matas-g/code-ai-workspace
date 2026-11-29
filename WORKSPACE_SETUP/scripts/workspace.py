@@ -55,7 +55,9 @@ def load_manifest(package):
          ("schema_version", "package_version", "design_version", "minimum_python", "files", "directories"))
     if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1 or manifest["package_version"] != VERSION or manifest["design_version"] != DESIGN_VERSION:
         raise WorkspaceError("Unsupported package manifest/version.", 2)
-    if manifest["minimum_python"] != "3.9" or not isinstance(manifest["files"], list) or not isinstance(manifest["directories"], list):
+    if manifest["minimum_python"] != runtime.MINIMUM_PYTHON_TEXT:
+        raise WorkspaceError("Package manifest minimum_python must be " + runtime.MINIMUM_PYTHON_TEXT + ".", 2)
+    if not isinstance(manifest["files"], list) or not isinstance(manifest["directories"], list):
         raise WorkspaceError("Invalid package manifest schema.", 2)
     seen = set()
     for entry in manifest["files"]:
@@ -200,7 +202,7 @@ def manual_steps(config):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Requires an installed Python " + runtime.MINIMUM_PYTHON_TEXT + "+.")
     parser.add_argument("--version", action="version", version=VERSION)
     subs = parser.add_subparsers(dest="command", required=True)
     for command in ("plan", "init"):
@@ -227,8 +229,8 @@ def execute(args, package=None):
 
 
 def main(argv=None):
-    if sys.version_info < (3, 9):
-        print("Python 3.9+ is required. Select an approved newer interpreter; no software has been installed.", file=sys.stderr)
+    if sys.version_info < runtime.MINIMUM_PYTHON:
+        print("Python " + runtime.MINIMUM_PYTHON_TEXT + "+ is required. Select an approved newer interpreter. No software has been installed.", file=sys.stderr)
         return 2
     args = build_parser().parse_args(argv)
     try:

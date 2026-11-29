@@ -8,6 +8,9 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).absolute().parent.parent
 SETTINGS_DECLINED = 4
+# This entry point can refuse an older interpreter before loading the initializer.
+MINIMUM_PYTHON = (3, 12)
+MINIMUM_PYTHON_TEXT = ".".join(map(str, MINIMUM_PYTHON))
 
 
 # Load the same presentation helper deployed beside the daily runtime.
@@ -173,14 +176,14 @@ def run(package=PACKAGE, target=None, config_file=None, input_fn=input, output=p
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.version_info < MINIMUM_PYTHON:
+        print("Python " + MINIMUM_PYTHON_TEXT + "+ is required. Select an approved newer interpreter. No software has been installed.", file=sys.stderr)
+        return 2
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Requires an installed Python " + MINIMUM_PYTHON_TEXT + "+.")
     parser.add_argument("--target", help="New absolute directory; overrides parent_directory/root_folder_name")
     parser.add_argument("--config", help="JSON settings; default is WORKSPACE_SETUP/settings.json")
     args = parser.parse_args(argv)
     try:
-        if sys.version_info < (3, 9):
-            print("Python 3.9+ is required. No software has been installed.")
-            return 2
         return run(target=args.target, config_file=args.config)
     except KeyboardInterrupt:
         print("\nInterrupted. If creation had begun, inspect the retained target before retrying.")

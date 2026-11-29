@@ -1,7 +1,22 @@
 # Validation report — design 1.0
 
-**Last updated:** 19 November 2026<br>
-**Current scope:** Release 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Last updated:** 29 November 2026<br>
+**Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
+
+## Unreleased Python 3.12 minimum — issue #11 — 29 November 2026
+
+Implemented [#11](https://github.com/matas-g/code-ai-workspace/issues/11) locally from `589f30c`. The runtime owns the minimum, the builder reads it statically into the manifest, and the initializer checks agreement. CLI tests check that the bootstrapping Start script, standalone ticket helper and launcher probes agree with the runtime. Setup requires an approved interpreter that the user installs manually. The setup and compatibility guides explain how to adopt the new toolkit through a fresh install and manual transfer.
+
+Verified on macOS 27.2.1 (26B131), arm64, with Python isolation flags `-I -S -B`.
+
+| Check | Actual result |
+|---|---|
+| Python 3.15.0 isolated suite | All 123 tests passed in 21.811 seconds. Coverage includes the interpreter cutoff, stale minimum in the manifest, launcher policy, static release metadata, extracted package links and installed commands after relocation. |
+| Python 3.9.6 direct commands | Start, initializer, installed workspace manager, standalone ticket helper and builder each returned exit code 2 with the Python 3.12+ requirement. Files and destinations checked by the smoke test were unchanged. |
+| macOS shell launchers | Start and installed refresh both reported that no compatible interpreter was found on the older-only test PATH. Both used a versioned Python 3.15 fallback on a mixed PATH and completed initialization or refresh. |
+| Source package | Prepared the manifest and reproduced it in the isolated copy. Both root Start files matched their canonical copies, including the Windows command file's CRLF endings. The published 0.1.23 archive and checksum match the checkout baseline. |
+
+Suite command `python3 -I -S -B _tmp/issue-11-final.vFfKG6/WORKSPACE_SETUP/tests/test_workspace.py` followed manifest preparation in that copy. Logs are in `_tmp/issue-11-final.vFfKG6/` and `_tmp/issue-11.i9VzFH/`. The automated suite simulated the 3.11/3.12 cutoff. A native Python 3.12 interpreter was unavailable in the locations checked, so execution on the exact minimum remains pending. Native Windows, Finder/Terminal GUI and Copilot were outside this verification. The product version and published release retain their original scope.
 
 ## Release verification — 0.1.23
 

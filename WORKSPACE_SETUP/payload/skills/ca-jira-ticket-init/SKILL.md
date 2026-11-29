@@ -6,9 +6,10 @@ disable-model-invocation: true
 
 # Initialize a ticket
 
-Use the [self-contained ticket tool](scripts/ticket.py) with an approved Python 3.9+ interpreter.
+Use the [self-contained ticket tool](scripts/ticket.py) with an approved Python 3.12+ interpreter.
 Resolve the script relative to this skill, not to the shell's current directory. Quote its absolute path.
-macOS prefix: `python3 -I -S -B`; Windows prefix: `py -3 -I -S -B` (or the approved executable path).
+On macOS, use `python3 -I -S -B` if it points to the approved interpreter. On Windows PowerShell, use
+`& 'C:\Path\To\python.exe' -I -S -B` with the path to the installed interpreter.
 
 Extract the ticket ID and any task details supplied with the invocation. For example,
 `/ca-jira-ticket-init A-111 - implement a hello world application using python` becomes

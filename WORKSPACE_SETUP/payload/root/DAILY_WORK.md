@@ -88,7 +88,7 @@ For troubleshooting, unavailable skills or users who prefer direct commands.
 <details>
 <summary>Show terminal commands</summary>
 
-With Python 3.9+, open a terminal **in `{{ai_work}}/`** and run only the command you need. On Windows PowerShell, replace `python3` with `& 'C:\Path\To\python.exe'`, using your approved executable's actual path.
+With Python 3.12+, open a terminal **in `{{ai_work}}/`** and run only the command you need. On Windows PowerShell, replace `python3` with `& 'C:\Path\To\python.exe'`, using your approved executable's actual path.
 
 ```sh
 python3 -I -S -B tools/workspace_manager.py ticket create A-111 --description "add a Python greeting"

@@ -12,7 +12,7 @@ Code AI Workspace is distributed under the [MIT License](LICENSE).
 
 ## Before you start
 
-Have **Python 3.9+** installed. For the VS Code/Copilot workflow, also have Git, VS Code, GitHub Copilot and access to your repositories. Use approved software and accounts where required. Setup installs nothing and changes no global settings.
+Install an approved **Python 3.12 or later** manually if needed. For the VS Code/Copilot workflow, also have Git, VS Code, GitHub Copilot and access to your repositories. Use approved software and accounts where required. Setup installs nothing and changes no global settings.
 
 ## Quick start
 

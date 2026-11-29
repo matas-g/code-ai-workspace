@@ -11,6 +11,9 @@ from pathlib import Path
 import re
 import stat
 
+# Keep this script executable independently of the workspace manager.
+MINIMUM_PYTHON = (3, 12)
+MINIMUM_PYTHON_TEXT = ".".join(map(str, MINIMUM_PYTHON))
 TRANSFER_MARKER = ".ticket-transfer-incomplete.json"
 CREATION_MARKER = ".ticket-creation-incomplete"
 CREATION_RESOURCES = ("brief.md", "plan.md", "review.md", "notes.md", "files/")
@@ -336,10 +339,10 @@ def perform(action, ticket_id, optional="", script=None, description=None):
 
 
 def main(argv=None):
-    if sys.version_info < (3, 9):
-        print("Python 3.9+ is required; no software was installed.", file=sys.stderr)
+    if sys.version_info < MINIMUM_PYTHON:
+        print("Python " + MINIMUM_PYTHON_TEXT + "+ is required. Select an approved newer interpreter. No software has been installed.", file=sys.stderr)
         return 2
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Requires an installed Python " + MINIMUM_PYTHON_TEXT + "+.")
     parser.add_argument("action", choices=("create", "archive", "restore"))
     parser.add_argument("id")
     parser.add_argument("--with", dest="optional", default="")

@@ -61,26 +61,36 @@ def source_file(package, name):
     return p
 
 
-def release_versions(package=PACKAGE):
-    """Read literal constants without importing or executing runtime code."""
+def release_metadata(package=PACKAGE):
+    """Read version and interpreter policy literals without executing runtime code."""
     path = source_file(package, 'scripts/workspace_manager.py')
     try:
         tree = ast.parse(path.read_bytes(), filename=str(path))
     except SyntaxError as exc:
         raise ValueError('Invalid runtime source: ' + str(exc)) from exc
-    versions = {}
+    names = ('VERSION', 'DESIGN_VERSION', 'MINIMUM_PYTHON')
+    values = {}
     for node in tree.body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in ('VERSION', 'DESIGN_VERSION'):
-                    if target.id in versions or not isinstance(node.value, ast.Constant) or not isinstance(node.value.value, str):
-                        raise ValueError('Release versions must be unique literal string constants.')
-                    versions[target.id] = node.value.value
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', versions.get('VERSION', '')):
+                if isinstance(target, ast.Name) and target.id in names:
+                    if target.id in values:
+                        raise ValueError('Duplicate release constant: ' + target.id)
+                    try:
+                        values[target.id] = ast.literal_eval(node.value)
+                    except ValueError as exc:
+                        raise ValueError('Release constant must be literal: ' + target.id) from exc
+    version = values.get('VERSION')
+    design = values.get('DESIGN_VERSION')
+    minimum = values.get('MINIMUM_PYTHON')
+    if not isinstance(version, str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
         raise ValueError('VERSION must use MAJOR.MINOR.PATCH.')
-    if not re.fullmatch(r'[0-9]+\.[0-9]+', versions.get('DESIGN_VERSION', '')):
+    if not isinstance(design, str) or not re.fullmatch(r'[0-9]+\.[0-9]+', design):
         raise ValueError('DESIGN_VERSION must use MAJOR.MINOR independently of VERSION.')
-    return versions['VERSION'], versions['DESIGN_VERSION']
+    if (not isinstance(minimum, tuple) or len(minimum) != 2
+            or any(type(part) is not int or part < 0 for part in minimum) or minimum[0] != 3):
+        raise ValueError('MINIMUM_PYTHON must be a literal (3, minor) tuple.')
+    return version, design, minimum
 
 
 def outer_readme(data):
@@ -91,7 +101,7 @@ def outer_readme(data):
 
 
 def default_output(directory, package=PACKAGE):
-    version, _ = release_versions(package)
+    version, _, _ = release_metadata(package)
     return Path(directory) / ('code-ai-workspace-' + version + '-macos-pilot.zip')
 
 
@@ -132,9 +142,9 @@ def manifest(package=PACKAGE):
         if name == 'settings.json':
             entry['mutable'] = True
         files.append(entry)
-    version, design_version = release_versions(package)
+    version, design_version, minimum_python = release_metadata(package)
     return {'schema_version': 1, 'package_version': version, 'design_version': design_version,
-            'minimum_python': '3.9', 'files': files,
+            'minimum_python': '.'.join(map(str, minimum_python)), 'files': files,
             'directories': []}
 
 
@@ -182,14 +192,16 @@ def build(output=None, package=PACKAGE):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    destination = parser.add_mutually_exclusive_group()
-    destination.add_argument('--output', help='New absolute ZIP path with a custom filename')
-    destination.add_argument('--output-dir', help='Existing absolute directory; use the versioned default ZIP filename')
-    args = parser.parse_args(argv)
-    if sys.version_info < (3, 9):
-        parser.error('Python 3.9+ required')
     try:
+        _, _, minimum = release_metadata()
+        requirement = 'Python ' + '.'.join(map(str, minimum)) + '+'
+        parser = argparse.ArgumentParser(description=__doc__, epilog='Requires an installed ' + requirement + '.')
+        destination = parser.add_mutually_exclusive_group()
+        destination.add_argument('--output', help='New absolute ZIP path with a custom filename')
+        destination.add_argument('--output-dir', help='Existing absolute directory; use the versioned default ZIP filename')
+        if sys.version_info < minimum:
+            parser.error(requirement + ' is required. Select an approved newer interpreter.')
+        args = parser.parse_args(argv)
         output = default_output(args.output_dir) if args.output_dir is not None else args.output
         print('Release manifest built for', build(output), 'allowlisted user-package input files.')
         if output is not None:

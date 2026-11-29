@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Archive a local ticket
 
 Use the shared [ticket tool](../ca-jira-ticket-init/scripts/ticket.py). Resolve its absolute path from
-this skill's location, not the terminal working directory. With an approved Python 3.9+ interpreter,
+this skill's location, not the terminal working directory. With an approved Python 3.12+ interpreter,
 run `ticket.py archive ID` for the ticket ID explicitly supplied or unambiguously selected by the user.
 Example: `/ca-jira-ticket-archive A-111` archives that local ticket. If the ID is unclear, ask which ticket.
 Use `python3 -I -S -B "ABSOLUTE_SCRIPT_PATH" archive ID` on macOS, or the approved Windows

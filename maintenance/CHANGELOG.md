@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Require a manually installed, approved Python 3.12 or later for new installations ([#11](https://github.com/matas-g/code-ai-workspace/issues/11)). Align setup, daily commands, launchers and manifest metadata. Older interpreters receive the requirement before setup or daily commands write files. Existing workspaces retain their installed tools and original Python requirement.
+
 ## 0.1.23 — 19 November 2026
 
 - Split the packaged release notes into dated user-visible changes and a separate compatibility reference with known issues and workarounds.

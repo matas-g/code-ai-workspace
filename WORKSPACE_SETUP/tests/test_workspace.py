@@ -1342,16 +1342,21 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn(expected, result.stdout)
 
-    def test_release_metadata_is_static_and_invalid_versions_do_not_write(self):
+    def test_release_metadata_is_static_and_invalid_constants_do_not_write(self):
         builder = module_at('static_version_builder', self.source / 'scripts/build_release.py')
         runtime = self.source / 'scripts/workspace_manager.py'
-        runtime.write_text('VERSION = "7.8.9"\nDESIGN_VERSION = "2.0"\nraise RuntimeError("must not execute")\n')
+        versions = 'VERSION = "7.8.9"\nDESIGN_VERSION = "2.0"\n'
+        policy = 'MINIMUM_PYTHON = (3, 13)\n'
+        runtime.write_text(versions + policy + 'raise RuntimeError("must not execute")\n')
         with guard('readonly'):
-            self.assertEqual(builder.release_versions(self.source), ('7.8.9', '2.0'))
+            self.assertEqual(builder.release_metadata(self.source), ('7.8.9', '2.0', (3, 13)))
+            self.assertEqual(builder.manifest(self.source)['minimum_python'], '3.13')
         for text in ('VERSION = "7.8"\nDESIGN_VERSION = "1.0"\n',
                      'VERSION = str("7.8.9")\nDESIGN_VERSION = "1.0"\n',
                      'VERSION = "7.8.9"\nVERSION = "8.0.0"\nDESIGN_VERSION = "1.0"\n',
-                     'VERSION = "7.8.9"\n', 'VERSION = [\n'):
+                     'VERSION = "7.8.9"\n', 'VERSION = [\n',
+                     versions, versions + 'MINIMUM_PYTHON = (3, True)\n',
+                     versions + policy + policy):
             runtime.write_text(text)
             before = self.snapshot(self.source)
             output = self.work / 'invalid.zip'
@@ -2464,10 +2469,61 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             code = w.runtime.interactive_refresh(self.target / 'AI_WORK', lambda _: self.fail('No prompt expected'), lambda _: None)
         self.assertEqual(code, 0)
 
-    def test_cli_and_wrong_runtime_guidance(self):
-        with patch.object(sys, 'version_info', (3, 8, 0)), redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(w.main(['--version']), 2)
-        self.assertIn('Python 3.9+', err.getvalue())
+    def test_python_minimum_applies_before_mutating_cli_commands(self):
+        self.init()
+        start = self.starter()
+        ticket, _ = self.ticket_module()
+        daily = module_at('installed_python_policy', self.target / 'AI_WORK/tools/workspace_manager.py')
+        builder = module_at('builder_python_policy', self.source / 'scripts/build_release.py')
+        new_target = str(self.work / 'Must not create')
+        entries = [
+            (start.main, ['--target', new_target]),
+            (w.main, ['init', '--target', new_target, '--apply']),
+            (daily.main, ['ticket', 'create', 'MIN-1']),
+            (ticket.main, ['create', 'MIN-1']),
+            (builder.main, ['--output-dir', str(self.work)]),
+        ]
+        major, minor = w.runtime.MINIMUM_PYTHON
+        requirement = f'Python {major}.{minor}+'
+        for main, args in entries:
+            with self.subTest(entrypoint=main.__module__), guard('readonly'):
+                with patch.object(sys, 'version_info', (major, minor - 1, 99)), redirect_stderr(io.StringIO()) as error:
+                    try:
+                        code = main(args)
+                    except SystemExit as exc:
+                        code = exc.code
+                    self.assertEqual(code, 2)
+                    self.assertIn(requirement + ' is required', error.getvalue())
+                with patch.object(sys, 'version_info', (major, minor, 0)), redirect_stdout(io.StringIO()) as output:
+                    with self.assertRaises(SystemExit) as result:
+                        main(['--help'])
+                    self.assertEqual(result.exception.code, 0)
+                    self.assertIn(requirement, output.getvalue())
+
+    def test_launcher_python_minimum_matches_manifest_and_runtime(self):
+        minimum = w.runtime.MINIMUM_PYTHON
+        label = w.runtime.MINIMUM_PYTHON_TEXT
+        self.assertEqual(w.load_manifest(self.source)['minimum_python'], label)
+        for stem in ('Start', 'refresh_vscode_workspace'):
+            for platform, spacing in (('macOS.command', ', '), ('Windows.cmd', ',')):
+                path = self.source / 'launchers' / (stem + ' ' + platform)
+                with self.subTest(launcher=path.name):
+                    launcher = path.read_text(encoding='utf-8')
+                    probe = 'sys.version_info >= (' + spacing.join(map(str, minimum)) + ')'
+                    self.assertIn(probe, launcher)
+                    self.assertIn('No installed Python ' + label + '+', launcher)
+
+    def test_old_manifest_python_minimum_is_refused_before_writes(self):
+        path = self.source / 'package-manifest.json'
+        manifest = w.load_json(path)
+        major, minor = w.runtime.MINIMUM_PYTHON
+        manifest['minimum_python'] = f'{major}.{minor - 1}'
+        path.write_bytes(w.json_bytes(manifest))
+        with guard('readonly'), self.assertRaisesRegex(w.WorkspaceError, 'manifest minimum_python'):
+            w.initialize(self.source, self.target, self.config)
+        self.assertFalse(self.target.exists())
+
+    def test_cli_plan(self):
         with patch.object(w, 'PACKAGE', self.source), redirect_stdout(io.StringIO()) as out, guard('readonly'):
             code = w.main(['plan', '--target', str(self.target)])
         self.assertEqual(code, 0)

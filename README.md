@@ -14,7 +14,7 @@ Setup and daily tools run offline using Python's standard library. Copilot uses 
 
 For installation, use the prepared **installation ZIP** from the release assets, extract it and follow its README. GitHub's automatic **Source code (zip)** is a repository copy with development files.
 
-You can also run setup from this checkout. Have Python 3.9+, Git and VS Code/Copilot available for the intended workflow, then:
+You can also run setup from this checkout. Have Python 3.12+, Git and VS Code/Copilot available for the intended workflow, then:
 
 1. Double-click `Start macOS.command` or `Start Windows.cmd`. Review settings, continue to the read-only preview with Enter, and type `y` to create a new development folder.
 2. In that generated folder, add repositories under the configured groups and run its refresh_vscode_workspace launcher before opening the saved VS Code workspace.

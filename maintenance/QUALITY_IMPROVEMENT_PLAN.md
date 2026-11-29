@@ -14,7 +14,7 @@ The solution has a sound foundation for a small portable developer tool. Standar
 
 The strongest improvement is to close specific reliability gaps and make verification reproducible for contributors. A framework rewrite, package manager, service, database, custom VS Code extension, or mandatory AI integration would add more maintenance than value here.
 
-Use the few [GitHub issues marked next](https://github.com/matas-g/code-ai-workspace/issues?q=is%3Aissue%20is%3Aopen%20label%3Anext) to choose work. The [legacy index](BACKLOG.md) accounts for every B item and separates deferred proposals. R01–R26 remain stable technical references, not an execution sequence. The current scope is the macOS pilot; the owner-approved Python 3.12+ requirement is pending implementation in issue #11.
+Use the few [GitHub issues marked next](https://github.com/matas-g/code-ai-workspace/issues?q=is%3Aissue%20is%3Aopen%20label%3Anext) to choose work. The [legacy index](BACKLOG.md) accounts for every B item and separates deferred proposals. R01–R26 remain stable technical references, not an execution sequence. The current scope is the macOS pilot. Issue #11 tracks the owner-approved Python 3.12+ requirement.
 
 The existing pilot label is appropriate. The 0.1.19 macOS session now establishes the recorded discovery/loading and workflow scopes, but also demonstrates behavior and navigation failures. Passing the existing suite does not establish native Windows compatibility or the absence of either the original reliability defects or these manual failures.
 
@@ -189,7 +189,7 @@ The installer hashes source bytes, then rereads those files for rendering. The b
 
 ### R06 — Define a maintained Python support policy
 
-**Owner decision (1 November 2026):** Python 3.12+ is approved for the next macOS pilot, with manual approved installation. [#11](https://github.com/matas-g/code-ai-workspace/issues/11) owns implementation; current source still requires 3.9+. The original recommendation below retains its review context.
+**Owner decision (1 November 2026):** Python 3.12+ is approved for the next macOS pilot, with manual approved installation. [#11](https://github.com/matas-g/code-ai-workspace/issues/11) tracks implementation and verification. The original recommendation below retains its review context.
 
 **Evidence:** current support-policy gap.<br>
 **Locations:** runtime version guards, launchers, manifest `minimum_python`, documentation, release tests.

@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Refresh the VS Code repository list
 
 Use the installed [workspace tool](../../../tools/workspace_manager.py), resolving its absolute path
-from this skill rather than the terminal working directory. Run it with an approved Python 3.9+
+from this skill rather than the terminal working directory. Run it with an approved Python 3.12+
 executable and `-I -S -B`, quoting the script path. Do not edit configuration or workspace JSON yourself.
 
 For initial VS Code setup, recommend manually running the development root's refresh_vscode_workspace
