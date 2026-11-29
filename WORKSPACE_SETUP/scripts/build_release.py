@@ -111,6 +111,16 @@ def outer_readme(data):
                   lambda match: match[1] + b'WORKSPACE_SETUP/' + match[2] + match[3], data)
 
 
+def check_source_endings(name, data):
+    if name.endswith('.cmd'):
+        remainder = data.replace(b'\r\n', b'')
+        if not data.endswith(b'\r\n') or b'\r' in remainder or b'\n' in remainder:
+            raise ValueError('Release input must use CRLF line endings: ' + name)
+    elif (name == 'LICENSE' or PurePosixPath(name).suffix in {'.md', '.py', '.json', '.svg', '.command', '.txt'}):
+        if b'\r' in data:
+            raise ValueError('Release input must use LF line endings: ' + name)
+
+
 def capture_sources(package, runtime_bytes=None):
     if (package / 'installed-state.json').exists():
         raise ValueError('Build releases from reviewed source, never an installed personal copy.')
@@ -126,8 +136,12 @@ def capture_sources(package, runtime_bytes=None):
             raise ValueError('Excluded or unsafe release input: ' + name)
         if name.startswith("payload/skills/") and not Path(name).parts[2].startswith("ca-"):
             raise ValueError("Framework skill names must use the ca- prefix: " + name)
-    return MappingProxyType({name: runtime_bytes if name == RUNTIME and runtime_bytes is not None
-                             else source_file(package, name).read_bytes() for name in names})
+    sources = {}
+    for name in names:
+        data = runtime_bytes if name == RUNTIME and runtime_bytes is not None else source_file(package, name).read_bytes()
+        check_source_endings(name, data)
+        sources[name] = data
+    return MappingProxyType(sources)
 
 
 def manifest(package=PACKAGE):

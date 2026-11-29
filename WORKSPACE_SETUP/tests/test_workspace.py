@@ -1665,6 +1665,26 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
               self.assertRaisesRegex(ValueError, 'Excluded or unsafe release input')):
             builder.check(self.source)
 
+    def test_release_refuses_unreviewed_line_endings_before_writing(self):
+        builder = module_at('release_line_endings_builder', self.source / 'scripts/build_release.py')
+        for mirror, canonical in builder.ENTRYPOINTS.items():
+            if mirror != 'README.md':
+                shutil.copy2(self.source / canonical, self.work / mirror)
+        for name, expected in (('payload/root/DAILY_WORK.md', 'LF'),
+                               ('launchers/Start Windows.cmd', 'CRLF'),
+                               ('launchers/refresh_vscode_workspace Windows.cmd', 'CRLF')):
+            path = self.source / name
+            original = path.read_bytes()
+            converted = original.replace(b'\n', b'\r\n') if expected == 'LF' else original.replace(b'\r\n', b'\n', 1)
+            path.write_bytes(converted)
+            before = self.snapshot(self.work)
+            with self.subTest(name=name), guard('readonly'):
+                for operation in (builder.check, lambda package: builder.build(None, package)):
+                    with self.assertRaisesRegex(ValueError, expected + ' line endings'):
+                        operation(self.source)
+            self.assertEqual(self.snapshot(self.work), before)
+            path.write_bytes(original)
+
     def test_release_uses_one_snapshot_for_archive_manifest_and_output_version(self):
         builder = module_at('snapshot_release_builder', self.source / 'scripts/build_release.py')
         name = 'payload/knowledge/examples/example-guide/assets/example-diagram.svg'

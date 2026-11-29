@@ -3,6 +3,15 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased checkout byte policy — issue #2 — 29 November 2026
+
+On `709bfaf`, a clone with `core.autocrlf=true` converted LF package inputs and setup refused `COMPATIBILITY.md` before creating the target. The new Git attributes keep LF text and preserve the existing CRLF `.cmd` blobs. A scratch `git add --renormalize .` had no changes. Both Start mirrors matched their canonical sources, and the package manifest bytes and published ZIP checksum matched the baseline.
+
+- macOS 27.2.1 (26B131), arm64, Git 2.55.0 and Python 3.15.0 with `-I -S -B`. Fresh candidate clones with `core.autocrlf=true`, `false` and `input` each passed read-only release verification and initialized without preparing hashes. All 140 isolated tests passed in 24.358 seconds, including refusal to hash converted LF and mixed-ending Windows inputs.
+- The GitHub source ZIP of `709bfaf` initialized without preparing hashes. Its installer inputs and Start files were byte-identical to this candidate. A scratch installation ZIP built from the checked candidate passed checksum verification, macOS `ditto` extraction, launcher byte/mode checks and setup. A subsequent immutable edit failed the installer hash check before target creation.
+
+Logs and fixtures are under `_tmp/issue-2.lsH4eq/`. Native Windows execution remains deferred.
+
 ## Unreleased release builder verification — issue #13 — 29 November 2026
 
 Implemented [#13](https://github.com/matas-g/code-ai-workspace/issues/13) from `f9a96ac`. On the baseline, changing an asset after its second read produced a successful ZIP whose asset hash differed from the manifest. The regression now exercises an asset edit and a runtime version edit after capture. The ZIP, manifest, README version and automatic filename agree with the captured bytes.

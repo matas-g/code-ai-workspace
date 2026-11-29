@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Keep the reviewed CRLF launcher bytes in both Git blobs and checkouts.
+*.cmd -text !eol
+*.zip binary !eol

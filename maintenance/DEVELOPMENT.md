@@ -25,6 +25,8 @@ Run the commands below from the repository root using an installed approved Pyth
 
 Keep the two repository-root Start launchers byte-identical to their canonical sources under `WORKSPACE_SETUP/launchers/`. Update payload resources, runtime `LAYOUT`, release mappings and affected checks together. Shipped framework skills use `ca-`; repository-only maintainer skills use `caw-`. Unrelated skills keep their own names.
 
+Git checks out text as LF regardless of `core.autocrlf`. Windows `.cmd` launchers retain their reviewed CRLF bytes in Git blobs, checkouts and packages. ZIPs are binary. The builder checks package input endings before computing hashes. For a line-ending policy change, compare `git ls-files --eol`, review any byte changes separately, then check fresh clones with `core.autocrlf=true`, `false` and `input`, a GitHub source ZIP and an extracted installation ZIP. Initialize from each without preparing its manifest. See [Git attributes](https://git-scm.com/docs/gitattributes#_checking_out_and_checking_in).
+
 ## Maintainer skills
 
 The project-local skills in `.agents/skills/` support this repository's development process. The release allowlist keeps them outside installation ZIPs and generated workspaces. See [AGENTS.md](../AGENTS.md#maintainer-skills-and-issue-workflows) for shared rules and skill links.
