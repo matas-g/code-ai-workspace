@@ -85,12 +85,7 @@ the tool cannot distinguish them from completed user-edited files. Existing work
 
 ## Optional Python reference
 
-For troubleshooting, unavailable skills or users who prefer direct commands.
-
-<details>
-<summary>Show terminal commands</summary>
-
-With Python 3.12+, open a terminal **in `{{ai_work}}/`** and run only the command you need. On Windows PowerShell, replace `python3` with `& 'C:\Path\To\python.exe'`, using your approved executable's actual path.
+Use these commands for troubleshooting, when a skill is unavailable or when you prefer the terminal. With Python 3.12+, open a terminal **in `{{ai_work}}/`** and run only the command you need. On Windows PowerShell, replace `python3` with `& 'C:\Path\To\python.exe'`, using your approved executable's actual path.
 
 ```sh
 python3 -I -S -B tools/workspace_manager.py ticket create A-111 --description "add a Python greeting"
@@ -108,5 +103,3 @@ python3 -I -S -B tools/workspace_manager.py refresh --interactive
 Replace the example ID/description with yours. For optional resources, add `--with plan,review,notes,files` to creation, listing only what you need. Use `--format json` with validate/audit, or `audit --save-report check.json` to save under `.framework/reports/`. Subcommand `--help` lists other options.
 
 For a noninteractive refresh, run `refresh` for a preview, then `refresh --apply --expected-plan PLAN_ID` with the returned `plan_id` and the same options. `refresh --apply` alone applies the current plan computed by that invocation.
-
-</details>

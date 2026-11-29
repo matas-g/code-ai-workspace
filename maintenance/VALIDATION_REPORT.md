@@ -3,6 +3,10 @@
 **Last updated:** 29 November 2026<br>
 **Latest published release:** 0.1.23 macOS pilot. See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
+## Unreleased daily guide reference — issue #9 — 29 November 2026
+
+On the source candidate based on `6a3c69e`, regenerated the manifest and passed read-only release verification. All 140 isolated tests passed in 16.181 seconds on macOS 27.2.1 arm64 with Python 3.15.0. The main workflow and fenced command blocks match the baseline. Nine link checks confirmed the root guide, Copilot guide and daily guide each reach the same optional heading in default, custom and relocated layouts. All three passed installed structural validation. The [manual tracker](MANUAL_TESTS.md#observed-macos-daily-guide-retest--29-november-2026) records the two actual VS Code rendering paths. Fixtures and logs are under `_tmp/issue-9.qD5kUY/`.
+
 ## Unreleased checkout byte policy — issue #2 — 29 November 2026
 
 On `709bfaf`, a clone with `core.autocrlf=true` converted LF package inputs and setup refused `COMPATIBILITY.md` before creating the target. The new Git attributes keep LF text and preserve the existing CRLF `.cmd` blobs. A scratch `git add --renormalize .` had no changes. Both Start mirrors matched their canonical sources, and the package manifest bytes and published ZIP checksum matched the baseline.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Make the optional Python reference in the generated daily guide readable in VS Code's Markdown Editor and Preview, retaining its links and commands ([#9](https://github.com/matas-g/code-ai-workspace/issues/9)).
 - Pin checkout line endings for source installs and check package input endings before hashing. Preserve reviewed CRLF Windows launcher bytes in Git and the package ([#2](https://github.com/matas-g/code-ai-workspace/issues/2)).
 - Add read-only release input verification and build release ZIPs from one verified snapshot ([#13](https://github.com/matas-g/code-ai-workspace/issues/13)). Stage and verify the ZIP and checksum before publishing to absent names.
 - Bind Copilot refresh to the approved plan ID and recheck between registration and workspace updates ([#6](https://github.com/matas-g/code-ai-workspace/issues/6)). Expose actual paths for summaries and launcher recovery, and report which changes were saved if refresh stops partway through.
