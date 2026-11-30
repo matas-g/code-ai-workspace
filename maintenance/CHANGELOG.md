@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## 0.1.26 — 30 November 2026
+
 - Tell Copilot to keep unselected tickets out of project-question searches and respect explicit ticket selections and inventory requests ([#3](https://github.com/matas-g/code-ai-workspace/issues/3)).
+- Document the intermittent unselected-ticket read observed during the Local retest.
 
 ## 0.1.25 — 30 November 2026
 

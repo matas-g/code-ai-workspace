@@ -2,6 +2,12 @@
 
 For supported environments and workarounds that apply to this package, see [compatibility and known limitations](COMPATIBILITY.md).
 
+## 0.1.26 — 30 November 2026
+
+- New workspaces tell Copilot to keep ticket folders out of general project questions and use an explicitly selected brief for ticket tasks. The Copilot guide shows how to check ticket access. An intermittent unselected-ticket read still occurred in the macOS Local retest.
+
+Existing workspaces keep their installed files. To adopt only the guidance, adapt the ticket-scope wording in your AI Work folder's `.github/copilot-instructions.md` and `COPILOT_GUIDE.md`, preserving your existing links and custom instructions.
+
 ## 0.1.25 — 30 November 2026
 
 - Download `code-ai-workspace-0.1.25.zip` for either the macOS or Windows launcher. The README inside the ZIP explains that testing has focused on macOS and native Windows 11 compatibility is still unverified.

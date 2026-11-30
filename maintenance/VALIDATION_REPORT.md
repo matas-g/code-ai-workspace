@@ -1,13 +1,26 @@
 # Validation report — design 1.0
 
 **Last updated:** 30 November 2026<br>
-**Latest published release:** [0.1.25](#release-0125--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Latest published release:** [0.1.26](#release-0126--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Release 0.1.26 — 30 November 2026
+
+Built from `a7bf658` plus release preparation. The installation archive is `code-ai-workspace-0.1.26.zip`, SHA-256 `9d05a3c90c9196356c3e747a6a3a66eaae7bde8e52c146d31151f0d40cb093d7`. It uses design 1.0 and minimum Python 3.12.
+
+| Check | Result |
+|---|---|
+| Isolated package | All 147 tests passed in 26.000 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. The prepared checkout and the byte-identical isolated inputs passed the builder's read-only check. |
+| Archive and links | Verified the ZIP and sidecar filenames and checksum, the bytes and metadata of all 41 allowlisted members, and all 37 manifest hashes. A build from the isolated tested inputs reproduced the ZIP and checksum byte for byte with zlib 1.2.12. Native macOS `ditto` extraction preserved the Start launcher's executable mode. Checked 35 checkout links, 21 extracted user-document links, and 65 generated links in each layout. |
+| Extracted setup and relocation | Canceling the default interactive preview kept the destination absent. Approved default and renamed setups each created 31 files and rendered the Copilot orientation and guide as expected. After relocating both workspaces and taking the extracted installer out of its original path, installed validation, audit, plan-bound refresh, multiline stdin ticket creation, archive and restore passed from another working directory. Stale plans were rejected, file bytes and tested POSIX permissions were preserved, and validation passed after removing the optional guide. Extracted setup refused Python 3.9.6 and a changed immutable input before creating a target. |
+| Previous artifacts | Archived the 0.1.25 ZIP and sidecar under `_old zips/`. Both matched their original Git blobs, and the archived checksum verified. |
+
+The [source retest for #3](#unselected-ticket-reads--issue-3--30-november-2026) observed an intermittent unselected-ticket read in Copilot Local. The release verification used direct commands. Copilot harness qualification, native Windows 11, Python 3.12 execution, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain unverified. Logs, fixtures and the verification script are under `_tmp/release-0.1.26.6oMw2j/`.
+
 ## Unselected ticket reads — issue #3 — 30 November 2026
 
-**Release:** Pending
+**Release:** [0.1.26](#release-0126--30-november-2026) (ticket-scope guidance)
 
 The uncommitted candidate based on `fe7031d` passed all 147 isolated tests in 25.377 seconds on macOS 27.2.1 (26B131) arm64, using Python 3.15.0 with `-I -S -B`. The checkout and isolated copy passed read-only release input verification. Default and renamed workspaces passed installed validation and audit after relocation, and the deployed orientation and guide matched the rendered source in both layouts.
 
