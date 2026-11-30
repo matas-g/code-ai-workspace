@@ -24,6 +24,8 @@ The [setup guide](WORKSPACE_SETUP/SETUP_GUIDE.md#quick-setup) covers the complet
 
 Each repository retains its own Git history. Setup creates a separate new development folder, refuses existing targets and does not install software, authenticate, clone repositories or change global settings. Move the complete generated folder out before deleting its enclosing installer folder.
 
+Keep in-progress tickets in `tickets/active/` under AI Work and move finished tickets to `tickets/archive/`. When several tickets are active, name the ticket ID or attach its brief at the start of each new Copilot chat. [Ticket context and workarounds](WORKSPACE_SETUP/COMPATIBILITY.md#known-issues-and-workarounds)
+
 ## Develop the toolkit
 
 **External contributions are currently closed. Please do not open pull requests.**

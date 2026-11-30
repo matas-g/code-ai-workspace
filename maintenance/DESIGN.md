@@ -375,11 +375,17 @@ Example using the shipped default directory names and the two illustrative repos
     {"name": "Knowledge", "path": "../KNOWLEDGE_BASE"},
     {"name": "DOCS · Engineering", "path": "../COMPANY_DOCS/engineering-docs"}
   ],
-  "settings": {}
+  "settings": {
+    "search.exclude": {
+      "tickets/archive/**": true
+    }
+  }
 }
 ```
 
-The workspace MUST NOT weaken security controls or encode trust, tool approval, MCP, account, telemetry, model, network, or Settings Sync preferences. No automatically executed tasks or extension installation. Leave settings empty initially.
+The initial workspace settings include only `search.exclude` for `tickets/archive/**`. The pattern is relative to each workspace root and works with custom AI Work names. It also matches the same relative path in any other root. Archived tickets remain visible and available to restore. The rule filters results in the VS Code Search view. Users can edit it in workspace settings, and refresh preserves those settings. See the [manual search checks](MANUAL_TESTS.md#observed-vs-code-and-copilot-archive-search--30-november-2026) for the observed Copilot behavior.
+
+The workspace MUST NOT weaken security controls or encode trust, tool approval, MCP, account, telemetry, model, network, or Settings Sync preferences. No automatically executed tasks or extension installation.
 
 Opening a workspace is a manual action and may cause normal VS Code indexing or workspace storage outside the chosen directory. This is separate from the initializer's filesystem contract; do not open it automatically or claim the VS Code session itself is confined to the target.
 

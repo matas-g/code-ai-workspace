@@ -6,7 +6,7 @@
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "150fea89e3c19272e7cf26c910c97f60a5a61a1d9d2ed69b22847aae2f3aab2d",
+      "sha256": "d72eff782159bdac649e2be1794942a45d2319d74b0a9f34b0f38f6107f02870",
       "destinations": []
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "source": "SETUP_GUIDE.md",
-      "sha256": "7549740e1530e28fdb7da319d367d285f4068cf9ab150ef5fb47ddb85271ccc5",
+      "sha256": "680203b1d034dcc18fa580e4bacc0ff315f99dacfb0386ab0a72f3b512295039",
       "destinations": []
     },
     {
@@ -132,7 +132,7 @@
     },
     {
       "source": "payload/root/COPILOT_GUIDE.md",
-      "sha256": "8c10d0c95f7475449532dd79ffca45b39b2331563aed8f8ac64e80d42176d158",
+      "sha256": "a56d7a842d13e22e431e56a5f2a181c4fb9a2595c281d017b2aadc474565bd29",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -144,7 +144,7 @@
     },
     {
       "source": "payload/root/DAILY_WORK.md",
-      "sha256": "d42faca1ff17d242028984569ea1c19d3cee64a828ec7f03ed896172aeaa2c68",
+      "sha256": "8066d16e10bd02d36e94f26f5a159f998898978fc8acda369683bcb5b76a3161",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -156,7 +156,7 @@
     },
     {
       "source": "payload/root/README.md",
-      "sha256": "4561fb41f69f1e2a8dddea885dbc6fec37e4e2ac786dec1c72eea633c71030bc",
+      "sha256": "ca7074ee727225af4c3dcea87f2fe2333e83830ca1ddd0579329277c6b11d244",
       "destinations": [
         {
           "directory_id": "root",
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "858501a0edf0af16a0ffee0619232ff269235b3d0a0ed4ef2519fbe577cf5f07",
+      "sha256": "fbaea1dc7ee82369fc43f07047ca309cdd7893e73deccbca2b2aa4360479b2d6",
       "destinations": [
         {
           "directory_id": "ai_work",

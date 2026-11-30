@@ -5,6 +5,20 @@
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Archived ticket search exclusion — 30 November 2026
+
+**Release:** Pending
+
+New VS Code workspace files include `search.exclude` for `tickets/archive/**`. The regression checks the generated setting in default and renamed layouts, then verifies that a refresh which adds a repository preserves both the enabled rule and a user's choice to disable it.
+
+On macOS 27.2.1 (26B131), arm64, with Python 3.15.0 and `-I -S -B`, all 150 isolated tests passed in 26.985 seconds. The checkout and byte-identical isolated copy passed the builder's read-only check for all 37 allowlisted inputs. The suite log is under `_tmp/archive-search.KJPZ62/`. Actual VS Code and Copilot search behavior with this generated setting was outside the automated checks.
+
+The [manual search checks](MANUAL_TESTS.md#observed-vs-code-and-copilot-archive-search--30-november-2026) confirmed the exclusion in VS Code's Search view and successful ticket selection and restore. The sampled Copilot text-search tool followed the generated root Git ignore entry. With that entry removed from the fixture, it returned the archived match with `search.exclude` both enabled and disabled.
+
+After clarifying the generated daily guide to name the VS Code Search view, the final package passed all 150 isolated tests in 27.924 seconds in the same environment. The prepared checkout and byte-identical isolated copy both passed the 37-input release check. The final suite log is under `_tmp/archive-search-final.GGGEjP/`.
+
+The follow-up README and guide edits document when to archive tickets and how to select an active ticket in a new chat. After preparing the updated package, all 150 isolated tests passed in 27.942 seconds in the same environment. The checkout and byte-identical isolated copy passed the 37-input release check. The new ticket guidance links and section anchors resolved. The suite log is under `_tmp/issue-3-ticket-workflow.ZIOjoY/`. The manual observations above retain their original scope.
+
 ## Narrow console and macOS launcher checks — issue #12 — 30 November 2026
 
 **Release:** Pending

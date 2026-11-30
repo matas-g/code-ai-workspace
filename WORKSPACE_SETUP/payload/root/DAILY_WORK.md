@@ -4,6 +4,8 @@ Use **Copilot skills** for the workflows below, or the [optional Python commands
 
 ## Work on a ticket
 
+Keep only in-progress tickets in `tickets/active/`. When several tickets are active, name the intended ticket ID or attach its brief at the start of each new Copilot chat.
+
 1. **Create a brief.** In Copilot chat, enter:
 
    ```text
@@ -17,9 +19,11 @@ Use **Copilot skills** for the workflows below, or the [optional Python commands
    > Record each affected repository's full HEAD commit hash and existing uncommitted/untracked work in the brief's baseline table before editing code.
 
 3. **Implement, test and review.** Attach the brief and relevant context, then request `/ca-change-review` against the recorded baselines.
-4. **Archive when finished.** Run `/ca-jira-ticket-archive A-111`. Use `/ca-jira-ticket-restore A-111` to resume later.
+4. **Archive when finished.** Run `/ca-jira-ticket-archive A-111` to move the complete folder into `tickets/archive/`. Use `/ca-jira-ticket-restore A-111` to resume later.
 
 Init creates only a brief unless you request optional files. Repeating it **preserves existing briefs without adding details**. Archive/restore leave Jira/Git unchanged.
+
+New workspaces exclude `tickets/archive/` from the VS Code Search view. You can change this under **Workspace Settings → Search: Exclude**. Archived tickets stay visible and available to restore.
 
 You can also move the whole ticket folder, including attachments, between `tickets/active/` and `tickets/archive/`. Keep it unchanged, keep one copy and wait for ticket commands to finish. The commands refuse collisions and verify copied contents. External links to the ticket may need updating after either method.
 

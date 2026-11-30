@@ -11,7 +11,7 @@ Follow the quick setup from a **new** development folder through a working Copil
 5. **Open.** Open the saved `.code-workspace` file at the printed path and review any trust prompt. Confirm AI Work, Knowledge and your enabled repositories are visible.
 6. **Prepare Copilot and project context.** In your generated AI Work folder, open `COPILOT_GUIDE.md` → **Prepare once**: sign in, start a new VS Code chat with **Session Target → Copilot** and normal tool approvals, populate `project/overview.md` and `project/reference-map.md` from verified sources, and review the generated orientation. Editing the orientation is optional.
 7. **Verify the workflow.** In the same generated guide, follow **Verify your setup** to check context loading and run a small sample ticket/audit. Resolve errors or verify the documented fallback for unavailable features before relying on them.
-8. **Start daily work.** Open the generated `DAILY_WORK.md` → **Work on a ticket** for your first task, including requirements, starting Git commits, testing and review.
+8. **Start daily work.** Open the generated `DAILY_WORK.md` → **Work on a ticket** for your first task. Follow it through requirements, Git baselines, testing, review and moving the finished ticket to `tickets/archive/`.
 
 Steps 6–8 use the guides in your **generated AI Work folder**; its name follows `directories.ai_work`. Open those generated files after creation, where links and folder names match your settings. For use without Copilot, skip 6–7 and use the daily guide's optional Python reference.
 

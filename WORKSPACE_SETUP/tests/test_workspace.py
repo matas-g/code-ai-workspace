@@ -447,6 +447,31 @@ class WorkspaceTests(unittest.TestCase):
         workspace = json.loads(files['ide_configs/Data Platform View.code-workspace'][0])
         self.assertEqual(len(workspace['folders']), 2)
 
+    def test_archive_search_exclusion_defaults_and_is_preserved_by_refresh(self):
+        renamed = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
+        for config in (self.config, renamed):
+            ai_work = config['directories']['ai_work']
+            with self.subTest(ai_work=ai_work):
+                root = self.init(config=config, target=self.work / ai_work)
+                workspace_path = root / w.vscode_workspace_path(config)
+                workspace = w.load_json(workspace_path)
+                settings = {'search.exclude': {'tickets/archive/**': True}}
+                self.assertEqual(workspace['settings'], settings)
+
+                for excluded in (True, False):
+                    settings['search.exclude']['tickets/archive/**'] = excluded
+                    workspace['settings'] = settings
+                    workspace_path.write_bytes(w.json_bytes(workspace))
+                    repo = 'repo-' + str(excluded).lower()
+                    (root / config['directories']['primary_repositories'] / repo).mkdir()
+                    _, installed_config, state = self.live(root)
+                    with guard(root):
+                        result = w.refresh(root, installed_config, state, apply=True)
+                    self.assertEqual(result['status'], 'refreshed')
+                    workspace = w.load_json(workspace_path)
+                    self.assertIn('MAIN · ' + repo, [folder['name'] for folder in workspace['folders']])
+                    self.assertEqual(workspace['settings'], settings)
+
     def test_existing_empty_nonempty_file_and_dangling_link_refused(self):
         candidates = [self.work / name for name in ['empty', 'nonempty', 'file', 'link']]
         candidates[0].mkdir()

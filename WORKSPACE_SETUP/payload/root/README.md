@@ -23,6 +23,8 @@ The [MIT License]({{ai_work_link}}/tools/LICENSE) covers the Code AI Workspace t
 
 Repositories appear separately, for example **MAIN · my-repo**. **DOCS** is a label, not a read-only restriction.
 
+In AI Work, keep in-progress tickets in `tickets/active/` and move finished tickets to `tickets/archive/`. When several tickets are active, name the ticket ID or attach its brief at the start of each new Copilot chat. [Daily ticket workflow]({{ai_work_link}}/DAILY_WORK.md#work-on-a-ticket)
+
 ## Add, hide or remove a repository
 
 After folder changes, run either root refresh launcher or `/ca-workspace-refresh` in Copilot. Refresh checks immediate child folders only, preserving custom labels and selections.

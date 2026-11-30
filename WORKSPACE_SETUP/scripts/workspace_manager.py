@@ -262,8 +262,9 @@ def workspace_bytes(root, config):
     paths += [{"name": "AI Work", "path": "../" + groups["ai_work"]},
               {"name": "Knowledge", "path": "../" + groups["knowledge"]}]
     paths += refs["other_repositories"] + refs["company_documentation"]
+    settings = {"search.exclude": {"tickets/archive/**": True}}
     return {
-        vscode_workspace_path(config): json_bytes({"folders": paths, "settings": {}}),
+        vscode_workspace_path(config): json_bytes({"folders": paths, "settings": settings}),
     }, pending
 
 

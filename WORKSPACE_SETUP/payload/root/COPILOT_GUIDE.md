@@ -27,9 +27,11 @@ If automatic context or skills are unavailable, verify the [attachment](#if-cont
 
 ## Start a task
 
-For a ticket task, [follow the daily workflow](DAILY_WORK.md#work-on-a-ticket). Select the ticket or attach its brief and relevant files in chat. For general project questions, use the relevant project and repository sources. Ask explicitly when you want a ticket inventory.
+Keep in-progress tickets active and archive each ticket when it is finished. When several tickets are active, name the intended ticket ID or attach its brief at the start of each new chat. [Daily ticket workflow](DAILY_WORK.md#work-on-a-ticket)
 
-Read [Knowledge](../{{knowledge_link}}/README.md) on demand; avoid attaching everything. Check answers, test changes and follow repository/company guidance. A content search can return lines from an unselected brief without a separate file open. Inspect search paths and results when ticket scope matters.
+For general project questions, ask Copilot to use project and repository sources only when ticket scope matters. Copilot can still pick up lines from unselected active briefs through search. Check search paths and results as well as file opens. Ask explicitly when you want a ticket inventory.
+
+Read [Knowledge](../{{knowledge_link}}/README.md) on demand. Check answers, test changes and follow repository and company guidance.
 
 ## Check automatic context loading
 

@@ -51,6 +51,8 @@ Use these guides inside your generated folder:
 
 These names follow your settings. The guides and tools work independently of the installer.
 
+Keep in-progress tickets in `tickets/active/` under AI Work and move finished tickets to `tickets/archive/`. When several tickets are active, name the ticket ID or attach its brief at the start of each new Copilot chat. See **Work on a ticket** in the generated daily guide.
+
 By default, the development folder is created inside the extracted setup folder. **Move the complete generated folder out before deleting that enclosing folder.** Keep its internal names, refresh launchers, tools and hidden state intact. Software installation, sign-in and backup configuration remain manual.
 
 For setup problems, see [troubleshooting](SETUP_GUIDE.md#troubleshooting-and-verification-limits). Include your package version, OS, Python version, steps and error output when reporting a problem; include VS Code/Copilot versions for IDE issues. Omit credentials and private project data.
