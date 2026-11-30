@@ -5,6 +5,16 @@
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Narrow console and macOS launcher checks — issue #12 — 30 November 2026
+
+**Release:** Pending
+
+On baseline `be081fb`, `COLUMNS=44` still produced a formatter width of 60. The source candidate removes that floor. The focused report test supplies a 44-column terminal size, checks prose line lengths and verifies that a longer Unicode path remains intact.
+
+On macOS 27.2.1 (26B131), arm64, with Python 3.15.0 and `-I -S -B`, all 149 tests passed in 26.719 seconds in the isolated package. The documented `-k launcher` selection passed all five tests in 1.893 seconds. Neither run reported skips. The checkout and isolated copy both passed the builder's read-only check for 37 inputs, including matching Start launcher mirrors and their macOS executable bits. The isolated package matched the source. The launcher tests used a controlled PATH and exercised the suite interpreter, versioned fallback and no-interpreter outcomes. A separate shell check exposed only Python 3.9.6. Both launchers reported operation status 2, with the setup target absent and the refresh configuration and workspace intact.
+
+An installed `audit` at 44 columns through a macOS PTY wrapped prose at that width and emitted the long Unicode path intact. ANSI headings appeared on the PTY. `NO_COLOR` and redirected output were plain, and JSON parsed to identical findings through the PTY and a pipe. Logs are under `_tmp/issue-12.qNIX1v/`. [Manual tracker](MANUAL_TESTS.md#attempted-native-terminal-check--30-november-2026) records the blocked Terminal.app check. Python 3.12 execution and Windows interpreter discovery, reparse-point and console behavior remain unverified.
+
 ## Copilot harness qualification — issue #17 — 30 November 2026
 
 **Release:** Pending

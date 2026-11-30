@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wrap terminal prose to the available width while preserving complete copyable paths. Document and test repeatable macOS launcher checks for supported and missing interpreters ([#12](https://github.com/matas-g/code-ai-workspace/issues/12)).
 - Recommend the VS Code Copilot session target for new workspaces. Install the editable shared orientation as a workspace-wide instruction so it loads beside repository guidance in the tested multi-root layouts ([#17](https://github.com/matas-g/code-ai-workspace/issues/17)).
 
 ## 0.1.26 — 30 November 2026

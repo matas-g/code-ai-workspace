@@ -2214,6 +2214,16 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
             self.assertIn(prefix + 'Start Windows.cmd', z.namelist())
             self.assertIn(prefix + 'WORKSPACE_SETUP/scripts/start.py', z.namelist())
 
+    def mac_launcher_env(self, interpreter_name=None):
+        # Use the suite's interpreter and the one external utility the launchers need.
+        # An empty interpreter selection exercises the missing-Python path.
+        bin_dir = self.work / 'Launcher PATH'
+        bin_dir.mkdir()
+        (bin_dir / 'dirname').symlink_to('/usr/bin/dirname')
+        if interpreter_name is not None:
+            (bin_dir / interpreter_name).symlink_to(sys.executable)
+        return dict(os.environ, PATH=str(bin_dir))
+
     @unittest.skipUnless(sys.platform == 'darwin', 'Native macOS shell launcher test')
     def test_mac_launcher_anchors_location_and_retains_console(self):
         launch = self.work / 'Extracted package'
@@ -2222,9 +2232,10 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         launcher = launch / 'Start macOS.command'
         shutil.copyfile(self.source / 'launchers/Start macOS.command', launcher)
         target = launch / 'Code-AI'
+        env = self.mac_launcher_env('python3')
         for answer, created, expected_code, retained in ((b'no\n', False, 0, False), (b'yes\nno\n', False, 0, True), (b'yes\nyes\n', True, 0, True), (b'yes\nyes\n', True, 2, True)):
             proc = subprocess.Popen(['/bin/sh', str(launcher)], cwd=self.work,
-                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                                    env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             selector = selectors.DefaultSelector()
             selector.register(proc.stdout, selectors.EVENT_READ)
             transcript = b''
@@ -2268,6 +2279,23 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
                 if proc.stdin and not proc.stdin.closed:
                     proc.stdin.close()
                 proc.stdout.close()
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Native macOS shell launcher test')
+    def test_mac_launchers_report_missing_interpreter_without_writes(self):
+        root = self.init()
+        setup = self.work / 'Start macOS.command'
+        shutil.copy2(self.source / 'launchers/Start macOS.command', setup)
+        env = self.mac_launcher_env()
+        before = self.snapshot(root)
+        for launcher, action in ((setup, 'Setup'), (root / 'refresh_vscode_workspace macOS.command', 'Refresh')):
+            with self.subTest(launcher=launcher.name):
+                result = subprocess.run([str(launcher)], env=env, cwd=self.work, input=b'\nquit\n',
+                                        capture_output=True, timeout=15, check=True)
+                self.assertIn(f'No installed Python {w.runtime.MINIMUM_PYTHON_TEXT}+'.encode(), result.stdout)
+                self.assertIn(f'{action} finished (exit code: 2)'.encode(), result.stdout)
+                self.assertIn(b'the output stays here', result.stdout)
+        self.assertFalse((self.work / 'Code-AI').exists())
+        self.assertEqual(self.snapshot(root), before)
 
     def test_settings_summary_and_two_separate_confirmations(self):
         start = self.starter()
@@ -2471,11 +2499,13 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertEqual(saved, expected)
         long_path = 'AI_WORK/project/' + '\u017d' * 80 + '.md'
         logs = []
-        console = daily.load_helper('terminal_output_formatter').Console(logs.append)
-        console.width = 60
+        with patch('shutil.get_terminal_size', return_value=os.terminal_size((44, 24))):
+            console = daily.load_helper('terminal_output_formatter').Console(logs.append)
         console.report(daily.output_report([daily.finding('info', long_path,
                        'Content differs from recorded baseline (user).')]), 'Workspace validation')
         self.assertIn('  ' + long_path, logs)
+        self.assertEqual(console.width, 44)
+        self.assertTrue(all(len(line) <= 44 for line in logs if line != '  ' + long_path), logs)
         self.assertNotIn('\x1b', '\n'.join(logs))
         self.assertNotIn('Manual checks (', '\n'.join(logs))
 
@@ -3061,7 +3091,10 @@ mod.perform('create', 'EXIT-1', script=sys.argv[1], description='Synthetic priva
         self.assertTrue(launcher.stat().st_mode & stat.S_IXUSR)
         self.assertNotIn('{{', launcher.read_text())
         self.assertIn('Work Notes', launcher.read_text())
-        proc = subprocess.Popen([str(launcher)], cwd=self.work, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        # Exercise a versioned fallback name when the unversioned alias is absent.
+        env = self.mac_launcher_env('python' + w.runtime.MINIMUM_PYTHON_TEXT)
+        proc = subprocess.Popen([str(launcher)], cwd=self.work, env=env,
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         selector = selectors.DefaultSelector()
         selector.register(proc.stdout, selectors.EVENT_READ)
         transcript = b''

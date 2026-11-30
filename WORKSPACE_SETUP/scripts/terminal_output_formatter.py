@@ -10,7 +10,7 @@ class Console:
     """Readable plain text everywhere, with optional emphasis in a real terminal."""
     def __init__(self, output=print):
         self.output = output
-        self.width = min(96, max(60, shutil.get_terminal_size((88, 24)).columns))
+        self.width = min(96, shutil.get_terminal_size((88, 24)).columns)
         self.color = os.name != "nt" and output is print and sys.stdout.isatty() and os.environ.get("TERM", "") not in ("", "dumb") and "NO_COLOR" not in os.environ
 
     def blank(self):

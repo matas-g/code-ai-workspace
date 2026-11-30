@@ -62,6 +62,21 @@ The suite writes `.test-sandbox/` only inside that copy. Use the approved interp
 
 Record actual results in the validation report, including command, version/environment, outcome and remaining limits. Record native GUI/Copilot observations only in the manual tracker; automated tests do not close those checks. Preserve historical results and update the owning backlog item.
 
+### Repeat the macOS launcher checks
+
+On a prepared checkout, run the builder's `--check` before copying to verify the root Start launchers against their canonical bytes and check the macOS executable bits. Use the isolated-suite commands above and copy both root launchers into the same verification directory with their modes preserved. Then run `--check` there too:
+
+```sh
+python3 -I -S -B WORKSPACE_SETUP/scripts/build_release.py --check
+cp -p 'Start macOS.command' 'Start Windows.cmd' "$verification_dir/"
+python3 -I -S -B "$verification_dir/WORKSPACE_SETUP/scripts/build_release.py" --check
+python3 -I -S -B "$verification_dir/WORKSPACE_SETUP/tests/test_workspace.py" -k launcher
+```
+
+The focused tests are also part of the full suite. Their synthetic PATH uses the interpreter running the suite to check Start discovery and the relocated refresh launcher's versioned fallback. With Python absent from that PATH, both launchers must show the Python 3.12+ requirement, display the failed operation status and retain output until quit. To check Python 3.12 itself, run the commands with an installed 3.12 executable. Record the interpreter and any capability skips. The macOS launcher tests report skips on other platforms.
+
+The suite exercises shell launchers through subprocess pipes. A separate PTY check can exercise terminal width and ANSI output. Record physical Terminal rendering, Finder launch, trust prompts and window closure only when observed in the native UI. Native Windows interpreter discovery, reparse-point handling and console behavior remain deferred.
+
 ### Validation report entries
 
 Use a stable heading with the change, issue number when applicable, and verification date. Put `**Release:** Pending` below the heading for a change awaiting a release. Use `**Scope:** Repository-only` for evidence with no planned release association. Record the tested commit or artifact, environment and results in the entry itself.

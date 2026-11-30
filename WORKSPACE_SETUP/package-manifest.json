@@ -341,7 +341,7 @@
     },
     {
       "source": "scripts/terminal_output_formatter.py",
-      "sha256": "c4604eb3694feaa618f76a21229219c7eb8ef3c0a94a3803d669e174ca2936ed",
+      "sha256": "74e9235c56d0f9bd6bd600270e461bd3051ec0fbf62eabdc2dab0735a46f3d12",
       "destinations": [
         {
           "directory_id": "ai_work",
