@@ -2,7 +2,7 @@
 
 A portable toolkit for working across independent Git repositories in VS Code, with shared project context, local tickets and optional GitHub Copilot workflows.
 
-**Package version:** 0.1.26
+**Package version:** 0.1.27
 
 **Platform status.** This ZIP includes launchers for macOS and Windows. Testing has focused on macOS, and native Windows 11 compatibility is still unverified. See [compatibility and known limitations](COMPATIBILITY.md).
 

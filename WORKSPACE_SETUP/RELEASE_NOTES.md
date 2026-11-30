@@ -2,6 +2,14 @@
 
 For supported environments and workarounds that apply to this package, see [compatibility and known limitations](COMPATIBILITY.md).
 
+## 0.1.27 — 30 November 2026
+
+- New workspaces recommend the **Copilot** session target and install a shared instruction that applies across the workspace. The macOS pilot exercised all six skills in default and relocated workspaces.
+- New workspaces exclude `tickets/archive/` from the VS Code Search view. Keep in-progress tickets active, archive them when finished, and name the intended ticket or attach its brief when several are active. Copilot can still pick up unselected active ticket text through search.
+- Setup, refresh and diagnostics wrap prose to fit narrow terminals while keeping paths copyable.
+
+Existing workspaces retain their installed files. To use the updated orientation and tools, run setup in a fresh folder and transfer your content. To apply only the archive search filter, add `tickets/archive/**` under **Workspace Settings → Search: Exclude**.
+
 ## 0.1.26 — 30 November 2026
 
 - New workspaces tell Copilot to keep ticket folders out of general project questions and use an explicitly selected brief for ticket tasks. The Copilot guide shows how to check ticket access. An intermittent unselected-ticket read still occurred in the macOS Local retest.

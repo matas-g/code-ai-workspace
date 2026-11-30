@@ -1,13 +1,26 @@
 # Validation report — design 1.0
 
 **Last updated:** 30 November 2026<br>
-**Latest published release:** [0.1.26](#release-0126--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Latest published release:** [0.1.27](#release-0127--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Release 0.1.27 — 30 November 2026
+
+Built from `439a257` plus release preparation. The installation archive is `code-ai-workspace-0.1.27.zip`, SHA-256 `778d25e2eea9356f2e29dc247e0d37b8df9205a7c40f888a1f695c10cd3ec1bd`. It uses design 1.0 and minimum Python 3.12.
+
+| Check | Result |
+|---|---|
+| Isolated package | All 150 tests passed in 28.968 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 with `-I -S -B`. The prepared checkout and byte-identical isolated package passed the builder's read-only check. |
+| Archive and links | Verified the ZIP and sidecar checksum, the bytes and metadata of all 41 allowlisted members, and all 37 manifest hashes. The shared Copilot instruction was the only replacement in the member list. A second build from the isolated tested inputs reproduced the ZIP and checksum byte for byte with zlib 1.2.12. Native macOS `ditto` extraction preserved the Start launcher's executable mode. Checked 36 checkout links, 21 extracted user-document links, and 66 generated links in each layout. |
+| Extracted setup and relocation | Canceling the interactive preview kept the destination absent. Default and renamed setups each created 31 files, rendered the user-owned shared instruction, and set the archive search exclusion. After both workspaces moved and the extracted installer was removed, validation, audit, plan-bound refresh, multiline stdin ticket creation, archive and restore passed from another working directory. Refresh preserved the search setting. Stale plans were rejected, file bytes and tested POSIX permissions were preserved, and validation passed after removing the optional guide. Extracted setup refused Python 3.9.6 and a changed immutable input before creating a target. |
+| Previous artifacts | Archived the 0.1.26 ZIP and sidecar under `_old zips/`. Both matched their original Git blobs, and the archived checksum verified. |
+
+The [source-candidate manual checks](MANUAL_TESTS.md#observed-vs-code-and-copilot-archive-search--30-november-2026) recorded archive filtering in the VS Code Search view and remaining Copilot search limits. Separate [Copilot qualification](MANUAL_TESTS.md#copilot-harness-qualification--30-november-2026) and [narrow-terminal observations](MANUAL_TESTS.md#observed-macos-narrow-terminal-rendering--30-november-2026) retain their tested scope. This release run exercised the extracted tools through direct commands. Python 3.12 execution, native Windows 11, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain unverified. Logs and the verification script are under `_tmp/release-0.1.27.FEQjrJ/`.
+
 ## Archived ticket search exclusion — 30 November 2026
 
-**Release:** Pending
+**Release:** [0.1.27](#release-0127--30-november-2026)
 
 New VS Code workspace files include `search.exclude` for `tickets/archive/**`. The regression checks the generated setting in default and renamed layouts, then verifies that a refresh which adds a repository preserves both the enabled rule and a user's choice to disable it.
 
@@ -21,7 +34,7 @@ The follow-up README and guide edits document when to archive tickets and how to
 
 ## Narrow console and macOS launcher checks — issue #12 — 30 November 2026
 
-**Release:** Pending
+**Release:** [0.1.27](#release-0127--30-november-2026) (terminal formatter and repository verification guide)
 
 On baseline `be081fb`, `COLUMNS=44` still produced a formatter width of 60. The source candidate removes that floor. The focused report test supplies a 44-column terminal size, checks prose line lengths and verifies that a longer Unicode path remains intact.
 
@@ -31,7 +44,7 @@ An installed `audit` at 44 columns through a macOS PTY wrapped prose at that wid
 
 ## Copilot harness qualification — issue #17 — 30 November 2026
 
-**Release:** Pending
+**Release:** [0.1.27](#release-0127--30-november-2026)
 
 The source candidate based on `47109fb` keeps product version 0.1.26 and design 1.0. On macOS 27.2.1 (26B131), arm64, Python 3.15.0, the full isolated `tests/test_workspace.py` suite passed all **148 tests in 26.489 seconds** with `-I -S -B`. The new regression checks the generated workspace-wide instruction path, activation metadata, guide link and user ownership. The existing renamed-layout test checks the rendered links through installed validation. Both the checkout and the prepared isolated copy passed `scripts/build_release.py --check` for all 37 allowlisted inputs. The tested package files matched the checkout byte for byte.
 
