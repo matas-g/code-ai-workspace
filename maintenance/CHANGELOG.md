@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Tell Copilot to keep unselected tickets out of project-question searches and respect explicit ticket selections and inventory requests ([#3](https://github.com/matas-g/code-ai-workspace/issues/3)).
+
 ## 0.1.25 — 30 November 2026
 
 - Use a platform-neutral installation ZIP name and explain current platform verification near the top of the packaged README.

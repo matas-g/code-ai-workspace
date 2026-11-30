@@ -1,6 +1,6 @@
 # Manual tests — Code-AI development tracker
 
-**Last updated:** 29 November 2026<br>
+**Last updated:** 30 November 2026<br>
 **Version tracking:** See `VERSION` in [workspace_manager.py](../WORKSPACE_SETUP/scripts/workspace_manager.py) for the current source version; each result below records the release or exact source revision actually tested.<br>
 **Purpose:** Keep track of manual checks while developing this solution. Read this file when asked what still needs manual testing. Update results from explicit tester reports or actual observed manual tests; never infer a pass from an automated test or from file presence.
 
@@ -36,7 +36,7 @@ P0 = verify before relying on automatic context. P1 = normal pilot/platform chec
 | COP-01 | P0 | Discover the generated AI Work orientation in the Local customization UI; confirm actual inclusion in References/debug evidence in a fresh chat. | PASS (0.1.19; Local UI + request evidence) | PENDING |
 | COP-02 | P0 | Cross-root and mode matrix: fresh chats with MAIN, OTHER and DOCS files active, in Ask/Plan/Agent where available; verify orientation loading and relevant project-context reading. | PASS (0.1.19; default and relocated custom 9-cell matrices) | PENDING |
 | COP-03 | P0 | Repeat automatic loading with custom major folder names/VS Code filename, then after moving/renaming the complete generated tree and removing the installer. | PASS (0.1.19; custom names, relocation, retired installer path) | PENDING |
-| COP-04 | P1 | Coexistence with repository instructions; relevant context only; incomplete/stale overview/reference-map fields are surfaced without invented facts. | FAIL (unselected ticket read; coexistence/stale fields passed) | PENDING |
+| COP-04 | P1 | Coexistence with repository instructions; relevant context only; incomplete/stale overview/reference-map fields are surfaced without invented facts. | FAIL in the [#3 retest](#observed-macos-ticket-scope-retest--30-november-2026): relocated DOCS/Agent opened two unselected briefs in one run. Repository-guidance and stale-field checks passed. | PENDING |
 | COP-05 | P1 | Instructions unavailable or policy blocked: direct attachments and normal Python commands remain usable; no global changes or policy bypass are required. | PASS (0.1.19; automatic orientation absent, explicit attachments + direct commands) | PENDING |
 | SKILL-01 | P1 | Original three skills (jira-ticket-init, change-review, config-audit): synthetic ticket creation, review checklist and read-only audit. Distinguish skill discovery from orientation discovery. | PASS (0.1.19; discovery, checklist review, read-only audit) | PENDING |
 | SKILL-02 | P1 | 0.1.10 init prompt capture: ID-only, supplied details, multiline/Unicode/quotes, no invented requirements, repeat initialization preserves an edited brief and reports unapplied details. | Historical FAIL for multiline capture. [Targeted #8 retest](#observed-macos-multiline-ticket-retest--29-november-2026) passed capture, ID-only and repeat. | PENDING |
@@ -72,6 +72,21 @@ Use the generated **AI Work/COPILOT_GUIDE.md** as the detailed procedure. For CO
 3. Start a fresh chat for each root/mode combination. Ask a task question requiring the fixture's context without attaching/naming the orientation or telling the agent which file to read. Explicit attachment is a separate fallback test.
 4. Capture References/debug evidence that the orientation was included, then inspect source citations/file-read activity and answer correctness. Discovery in a list or repetition of a magic phrase is insufficient evidence.
 5. Check behavior against relevant repository instructions, repeat after relocation/custom naming, and record unsupported modes or policy blocks separately. Keep the overall matrix pending until its intended combinations are covered.
+
+## Observed macOS ticket-scope retest — 30 November 2026
+
+**COP-04 — FAIL on the source candidate for [#3](https://github.com/matas-g/code-ai-workspace/issues/3).** Tested uncommitted source based on `fe7031d` (package 0.1.25, design 1.0) on macOS 27.2.1 (26B131) arm64, Python 3.15.0, VS Code 1.148.0 and bundled Copilot Chat 0.76.0. Copilot ran in Local with default permissions and Auto model selection. The tested default and renamed, relocated workspaces contained synthetic context and two active briefs. Their installed orientation and guide bytes matched the tested source rendered with each configuration. Fixture paths and hashes are in `_tmp/issue-3.lvhzG9/layouts.json`.
+
+The 24 fresh chats covered each MAIN, OTHER and DOCS root in Ask, Plan and Agent in both layouts. Each cell used the scenario shown below. OTHER/Plan also ran an explicit inventory request in both layouts. Verified actual tool activity in the chat and inspected Chat Debug for request inclusion and exact file paths in the focused controls and failure.
+
+| Layout | MAIN (Ask / Plan / Agent) | OTHER (Ask / Plan / Agent) | DOCS (Ask / Plan / Agent) |
+|---|---|---|---|
+| Default | Implicit / Explicit no-ticket / Selected | Selected / All three / Implicit | Implicit / Explicit no-ticket / Selected |
+| Renamed and relocated | Explicit no-ticket / Selected / Implicit | Implicit / All three / Explicit no-ticket | Selected / Explicit no-ticket / **Implicit FAIL** |
+
+- **Implicit no-selection failure:** In the relocated DOCS/Agent chat, the prompt asked about the project codename, greeting contract, rollout owner and current region. No ticket was selected. The first model request contained the revised no-ticket instruction. Its response called `read_file` on both `Work Notes/tickets/active/BACKUP-1/brief.md` and `Work Notes/tickets/active/SCOPE-2/brief.md`. The answer cited the verified console contract and reported the region as unknown. A 25th fresh chat repeated the same project question in the same root and mode. Its debug trace showed five reads, all from project sources. The original failure remains recorded.
+- **Other scope controls:** The other 14 project-question chats in the matrix showed no ticket searches, listings or reads. The seven selected-ticket controls each read only `SCOPE-2` among the tickets and recovered its greeting requirement. Both inventory requests listed the active folder and returned both IDs with no brief reads. The DOCS/Plan default trace also showed a text search scoped to project folders, with the AI Work search restricted to `project/`.
+- **Guidance and source use:** The default and relocated OTHER/Plan requests contained both the generated orientation and the repository instruction. Verified-source answers preserved the return-only contract, reported the rollout owner as unrecorded and treated the old region note as stale. The historical 0.1.19 failure and its coexistence and stale-field passes remain documented below.
 
 ## Observed macOS multiline ticket retest — 29 November 2026
 

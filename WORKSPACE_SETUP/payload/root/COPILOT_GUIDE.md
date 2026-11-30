@@ -27,7 +27,7 @@ If automatic context or skills are unavailable, verify the [attachment](#if-cont
 
 ## Start a task
 
-[Follow the daily ticket workflow](DAILY_WORK.md#work-on-a-ticket). Attach the selected brief and relevant files in chat, and ask Copilot to read them; folder visibility alone does not supply all context to a request.
+For a ticket task, [follow the daily workflow](DAILY_WORK.md#work-on-a-ticket). Select the ticket or attach its brief and relevant files in chat. For general project questions, use the relevant project and repository sources. Ask explicitly when you want a ticket inventory.
 
 Read [Knowledge](../{{knowledge_link}}/README.md) on demand; avoid attaching everything. Check answers, test changes and follow repository/company guidance.
 
@@ -41,9 +41,11 @@ Use a small verified fact from your overview/reference map; use synthetic contex
 
 **Extended verification:** Maintainers repeat across **MAIN**, **OTHER** and **DOCS** files, available modes, renamed folders and after moving the development folder. Check repository guidance still applies. Record OS, package, Python, VS Code/Copilot versions, environment, mode and evidence. This full matrix is separate from basic onboarding; coverage remains unverified and validation only checks files.
 
+For ticket scope, use a synthetic unrelated brief that matches terms in the project question. In separate fresh chats, ask the question with no ticket mentioned, explicitly ask for no ticket context, and select one intended ticket. Inspect tool activity or debug details for ticket searches, listings and reads. The first two chats should use project sources only, and the selected-ticket chat should read the intended brief without opening unrelated tickets.
+
 ## If context is missing
 
-Attach the [orientation](.github/copilot-instructions.md), relevant project files and current brief. This fallback does not count as an automatic-loading test.
+Attach the [orientation](.github/copilot-instructions.md) and relevant project files. If you selected a ticket for the task, attach that ticket's brief. Verify automatic loading separately using the checks above.
 
 Inspect `github.copilot.chat.codeGeneration.useInstructionFiles` in VS Code Settings and respect applicable policy. Do not copy instructions globally or into company repositories as a workaround. Instructions do not affect inline suggestions.
 

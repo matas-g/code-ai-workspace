@@ -132,7 +132,7 @@
     },
     {
       "source": "payload/root/COPILOT_GUIDE.md",
-      "sha256": "d5c0331c1a73947b8e113038c3b45d75120812bb9a57985063a03cdd193876d4",
+      "sha256": "5854906d867939db98e786a5c0b2559839605948aa4e55627db6f2c4a62cfbe3",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -168,7 +168,7 @@
     },
     {
       "source": "payload/root/copilot-instructions.md",
-      "sha256": "bf8274df05e70cd5f335c6a6dc72c8f6e83d1a5eef1a2128428f687d48bec796",
+      "sha256": "a8788168d2f418d966d19ecf58e25eac7d9f8c8e88732512ba0464b8d59ea252",
       "destinations": [
         {
           "directory_id": "ai_work",

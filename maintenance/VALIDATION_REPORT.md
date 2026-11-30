@@ -5,6 +5,18 @@
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Unselected ticket reads — issue #3 — 30 November 2026
+
+**Release:** Pending
+
+The uncommitted candidate based on `fe7031d` passed all 147 isolated tests in 25.377 seconds on macOS 27.2.1 (26B131) arm64, using Python 3.15.0 with `-I -S -B`. The checkout and isolated copy passed read-only release input verification. Default and renamed workspaces passed installed validation and audit after relocation, and the deployed orientation and guide matched the rendered source in both layouts.
+
+The [COP-04 manual retest](MANUAL_TESTS.md#observed-macos-ticket-scope-retest--30-november-2026) found an unselected-ticket read in relocated DOCS/Agent despite confirmed inclusion of the revised orientation. A fresh repeat passed. The behavioral acceptance criterion for [#3](https://github.com/matas-g/code-ai-workspace/issues/3) remains unmet on this candidate.
+
+After the retest, the fallback guide was clarified to ask for a brief only when the user selected a ticket. The same environment passed all 147 isolated tests in 25.420 seconds. The checkout and isolated copy passed read-only release verification. Fresh default and renamed layouts rendered the clarification and passed validation and audit. The retest above covers the preceding guide text and the same orientation. The suite log is under `_tmp/issue-3-guide.fN5x4Z/`.
+
+Final integration verification on the same shipped inputs passed all 147 isolated tests in 25.018 seconds. Read-only release verification passed in the checkout and isolated copy. The suite log is under `_tmp/issue-3-final.PjYBlF/`.
+
 ## Release 0.1.25 — 30 November 2026
 
 Built from `37036af` plus release preparation. The installation archive is `code-ai-workspace-0.1.25.zip`, SHA-256 `6cd73566e3d6fea3a8a1aedd0975554e85504424afc56041b10733727b81f6fb`. It uses design 1.0 and minimum Python 3.12.
