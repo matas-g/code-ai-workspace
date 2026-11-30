@@ -96,7 +96,7 @@ def show_settings(config, path, target, console):
     for path, description in (
         ("tools/", "daily framework commands"),
         (".framework/", "local setup records and optional reports"),
-        (".github/copilot-instructions.md", "short Copilot orientation; verify actual loading"),
+        (".github/instructions/code-ai.instructions.md", "short Copilot orientation; verify actual loading"),
         ("COPILOT_GUIDE.md", "Copilot setup, discovery checks and fallback"),
         (".github/skills/", "local Copilot workflows"),
         ("project/", "project overview and reference links"),

@@ -411,6 +411,17 @@ class WorkspaceTests(unittest.TestCase):
         actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
         self.assertEqual(actual - {'AI_WORK/.framework/installed-state.json'}, inventory)
 
+    def test_shared_orientation_discovery_path_and_user_ownership(self):
+        root = self.init()
+        ai = root / 'AI_WORK'
+        orientation = ai / '.github/instructions/code-ai.instructions.md'
+        self.assertTrue(orientation.read_text().startswith('---\napplyTo: "**"\n---\n'))
+        self.assertIn(orientation.relative_to(ai).as_posix(), (ai / 'COPILOT_GUIDE.md').read_text())
+        self.assertFalse((ai / '.github/copilot-instructions.md').exists())
+        _, _, state = self.live()
+        owners = {entry['path']: entry['owner'] for entry in state['managed_files']}
+        self.assertEqual(owners[orientation.relative_to(root).as_posix()], 'user')
+
     def test_renamed_unicode_parent_and_links(self):
         config = w.validate_config(w.load_json(PACKAGE / 'configuration-examples/renamed.json'))
         parent = self.work / 'Žinių vieta'

@@ -6,7 +6,7 @@
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "aad121bd5fb664972e73f4105662ce9ae413016e9c52ee38f65f26c99d73f5dd",
+      "sha256": "150fea89e3c19272e7cf26c910c97f60a5a61a1d9d2ed69b22847aae2f3aab2d",
       "destinations": []
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "source": "SETUP_GUIDE.md",
-      "sha256": "4f22c75fbc8f14bb8de0b4e9b5d06e1d7261af491fa5a917820f26def609be1b",
+      "sha256": "7549740e1530e28fdb7da319d367d285f4068cf9ab150ef5fb47ddb85271ccc5",
       "destinations": []
     },
     {
@@ -132,7 +132,7 @@
     },
     {
       "source": "payload/root/COPILOT_GUIDE.md",
-      "sha256": "5854906d867939db98e786a5c0b2559839605948aa4e55627db6f2c4a62cfbe3",
+      "sha256": "8c10d0c95f7475449532dd79ffca45b39b2331563aed8f8ac64e80d42176d158",
       "destinations": [
         {
           "directory_id": "ai_work",
@@ -167,12 +167,12 @@
       ]
     },
     {
-      "source": "payload/root/copilot-instructions.md",
-      "sha256": "a8788168d2f418d966d19ecf58e25eac7d9f8c8e88732512ba0464b8d59ea252",
+      "source": "payload/root/code-ai.instructions.md",
+      "sha256": "673df87b2ff97ee3d9235a86cee60f4974d7804b796c669be302b839b22ea81c",
       "destinations": [
         {
           "directory_id": "ai_work",
-          "relative_path": ".github/copilot-instructions.md",
+          "relative_path": ".github/instructions/code-ai.instructions.md",
           "render": "markdown",
           "owner": "user"
         }
@@ -336,7 +336,7 @@
     },
     {
       "source": "scripts/start.py",
-      "sha256": "dd481c8c9e7c09b6094e7e982bc00f54c8b0eccdbd1408427a240bb17be192c2",
+      "sha256": "4f019353f7b57781b0285ecf5b5cb4de8369eeae312e0f0002baa1a789ea7750",
       "destinations": []
     },
     {
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "5aafff10a6f8545ead0a7c554392d448d7cfffa0254d446fe2758782d8a97992",
+      "sha256": "858501a0edf0af16a0ffee0619232ff269235b3d0a0ed4ef2519fbe577cf5f07",
       "destinations": [
         {
           "directory_id": "ai_work",

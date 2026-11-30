@@ -5,6 +5,14 @@
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
 
+## Copilot harness qualification — issue #17 — 30 November 2026
+
+**Release:** Pending
+
+The source candidate based on `47109fb` keeps product version 0.1.26 and design 1.0. On macOS 27.2.1 (26B131), arm64, Python 3.15.0, the full isolated `tests/test_workspace.py` suite passed all **148 tests in 26.489 seconds** with `-I -S -B`. The new regression checks the generated workspace-wide instruction path, activation metadata, guide link and user ownership. The existing renamed-layout test checks the rendered links through installed validation. Both the checkout and the prepared isolated copy passed `scripts/build_release.py --check` for all 37 allowlisted inputs. The tested package files matched the checkout byte for byte.
+
+The [manual qualification](MANUAL_TESTS.md#copilot-harness-qualification--30-november-2026) records the separate VS Code sessions, actual request contents, daily tool calls, plan approvals and the remaining ticket-scope failure. [#17](https://github.com/matas-g/code-ai-workspace/issues/17) covers macOS harness qualification. [#3](https://github.com/matas-g/code-ai-workspace/issues/3) tracks the behavioral failure. The isolated package and test log are under `_tmp/issue-17.HawNma/integration/`.
+
 ## Release 0.1.26 — 30 November 2026
 
 Built from `a7bf658` plus release preparation. The installation archive is `code-ai-workspace-0.1.26.zip`, SHA-256 `9d05a3c90c9196356c3e747a6a3a66eaae7bde8e52c146d31151f0d40cb093d7`. It uses design 1.0 and minimum Python 3.12.

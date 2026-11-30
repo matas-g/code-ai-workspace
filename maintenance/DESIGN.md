@@ -2,7 +2,7 @@
 
 **Design version:** 1.0  
 **Prepared:** 20 October 2026  
-**Updated:** 31 October 2026<br>
+**Updated:** 30 November 2026<br>
 **Status:** Current implementation specification; platform validation results and remaining checks are recorded in VALIDATION_REPORT.md.  
 **Audience:** Developers, maintainers, security reviewers, and an AI agent implementing the solution.  
 **Supported initial environments:** Native Windows 11 and macOS; shared files/Python tools usable with any editor. Generated IDE integration is VS Code only; other IDE project import and Copilot discovery require manual setup/testing.  
@@ -56,7 +56,7 @@ The concrete names, JSON schema, command interface, Python implementation, and m
 
 - Python 3.12+ is required. Verify the installed version and any applicable software approval during manual prerequisite checks.
 - Target the latest stable VS Code and GitHub Copilot extension available to the developer at testing time. Record exact tested versions; “latest” is a moving target, not an indefinite compatibility guarantee. Use an approved update channel where organizational policy applies.
-- Copilot is limited to the developer's Local configuration, with Ask, Plan, and Agent interaction modes. Do not require another harness, background/cloud agents, or a switch away from Local.
+- Use the Copilot session target in VS Code with Interactive mode and normal manual approvals for the macOS pilot.
 - Local skills are optional and subject to applicable policy. Actual discovery in the non-Git, multi-root layout requires testing on the installed versions.
 - Evaluate the framework with synthetic data on macOS and Windows 11. Record platform results separately; availability of one platform need not block a pilot on the other.
 - Source and versioned releases may be published on GitHub or shared directly. Publishing does not imply production readiness or organizational approval; broad rollout and formal adoption are outside the initial scope.
@@ -158,7 +158,7 @@ The following tree uses placeholders for configurable names; section 5.4 maps ea
 └── <ai_work>/
     ├── DAILY_WORK.md
     ├── COPILOT_GUIDE.md          # onboarding, verification and fallback
-    ├── .github/copilot-instructions.md  # short, user-editable orientation
+    ├── .github/instructions/code-ai.instructions.md  # user-editable shared orientation
     ├── tools/workspace_manager.py          # daily validation/audit/refresh/ticket commands
     ├── tools/LICENSE                       # MIT notice for the toolkit
     ├── tools/terminal_output_formatter.py  # shared setup/refresh presentation
@@ -519,9 +519,9 @@ Here `<ai_work>` means `directories.ai_work`. On Windows PowerShell replace `pyt
 
 ### 9.1 Supported customization profile
 
-Target the latest stable VS Code and GitHub Copilot extension in the developer's Local configuration. Ask, Plan, and Agent are interaction modes in that configuration; selecting Agent must not be treated as authorization to switch execution environments. Do not require Agent Host, a different harness, a background/cloud agent, or another extension. Selecting a Claude model within Copilot does not by itself select the separate Claude harness.
+Recommend the **Copilot** session target in the saved VS Code workspace. The qualified macOS configuration uses Interactive mode and Manual permissions. The session target selects the harness independently of the model.
 
-Document Ask for questions, Plan for planning, and Agent for authorized tool-assisted execution. Do not assume identical skill or tool availability in all three modes. Record actual VS Code and extension versions, the displayed Local configuration/harness, interaction mode, and policy restrictions in smoke-test results. Test the Local-specific customization behavior rather than assuming newer harness documentation applies. Do not hardcode a minimum VS Code version without testing it.
+Record the actual VS Code and Copilot versions, session target, interaction mode and permission settings. Verify instruction inclusion and tool activity on the installed configuration. Historical Local Ask, Plan and Agent results retain their original scope.
 
 The official documentation consulted for this design describes `.github/skills` project skills, slash invocation, progressive resource loading, matching skill/directory names, and `disable-model-invocation` for explicit invocation. User and workspace support depends on harness. Duplicate skill names across roots can be ambiguous. [S2]
 
@@ -545,17 +545,17 @@ Company repositories remain authoritative for their own conventions and tests. S
 
 The example should describe repository purpose, approved build/test commands, preserved behavior, and where to find relevant shared documentation. Do not embed absolute paths or another developer's configurable sibling directory names in a company-committed file. Prefer repository-local references; developers attach external project context explicitly when needed.
 
-Generate a concise orientation at `<ai_work>/.github/copilot-instructions.md`, plus `<ai_work>/COPILOT_GUIDE.md` for human onboarding. The orientation itself is the project instruction file, not an extra indirection through a second bootstrap file. It points to the overview/reference map, knowledge, three repository groups and daily commands. When no ticket is selected, Copilot should use relevant project and repository sources, exclude `tickets/` from searches, and avoid listing or opening ticket folders to pick a task. For an explicit selection, it should look up only the intended ticket and its relevant supporting files. An explicit inventory request permits listing within the requested scope. The orientation also asks Copilot to reuse current context, surface incomplete templates and read detailed sources on demand.
+Generate a concise orientation at `<ai_work>/.github/instructions/code-ai.instructions.md` with `applyTo: "**"`, plus `<ai_work>/COPILOT_GUIDE.md` for human onboarding. The orientation itself is the project instruction file, not an extra indirection through a second bootstrap file. It points to the overview/reference map, knowledge, three repository groups and daily commands. When no ticket is selected, Copilot should use relevant project and repository sources, exclude `tickets/` from searches, and avoid listing or opening ticket folders to pick a task. For an explicit selection, it should look up only the intended ticket and its relevant supporting files. An explicit inventory request permits listing within the requested scope. The orientation also asks Copilot to reuse current context, surface incomplete templates and read detailed sources on demand.
 
-Render paths and labels from the effective configuration. Orientation links resolve from its .github directory; use URL-encoded relative links to support spaces and relocation. Deploy the orientation as user-owned and the guide as generated documentation. Refresh must not overwrite orientation edits. Validation/audit check presence, ownership and local resources, and explicitly distinguish these checks from Copilot discovery.
+Render paths and labels from the effective configuration. Orientation links resolve from its .github/instructions directory; use URL-encoded relative links to support spaces and relocation. Deploy the orientation as user-owned and the guide as generated documentation. Refresh must not overwrite orientation edits. Validation/audit check presence, ownership and local resources, and explicitly distinguish these checks from Copilot discovery.
 
-This file is intended for automatic loading where the selected Local/Copilot environment discovers project instructions and loading is enabled. Do not claim always-on inheritance across this non-Git multi-root layout without manual evidence. The guide must cover Chat: Open Customizations, fresh-chat References/debug evidence and relevant-file reading/answer correctness for MAIN/OTHER/DOCS roots and available Ask/Plan/Agent modes, repeated with custom names and relocation. It must explain that instruction support is environment-dependent and does not govern inline suggestions. [S3] The orientation is additive; do not assume it overrides repository/company guidance or establishes tool authorization.
+This file is intended for automatic loading where the selected harness discovers project instructions and loading is enabled. Do not claim always-on inheritance across this non-Git multi-root layout without manual evidence. The guide must cover Chat: Open Customizations, fresh-chat References/debug evidence and relevant-file reading/answer correctness for MAIN/OTHER/DOCS roots and available interaction modes, repeated with custom names and relocation. It must explain that instruction support is environment-dependent and does not govern inline suggestions. [S3] The orientation is additive; do not assume it overrides repository/company guidance or establishes tool authorization.
 
-The guide must remain usable without the installer. It explains how to populate the overview/reference map and select a ticket, verify orientation and skills separately, and use explicit attachments/direct commands when loading is absent. Document the Local instruction-file discovery setting for manual inspection, but do not change settings, create global instructions, initialize an outer repository or modify company clones automatically. Discovery checks remain manual release evidence, not a new initialization prerequisite. Official instruction documentation was rechecked on 24 October 2026 for this addition.
+The guide must remain usable without the installer. It explains how to populate the overview/reference map and select a ticket, verify orientation and skills separately, and use explicit attachments/direct commands when loading is absent. Check the selected harness and its workspace customizations. Do not change global settings, create global instructions, initialize an outer repository or modify company clones automatically. Discovery checks remain manual release evidence, not a new initialization prerequisite. Official instruction documentation was rechecked on 24 October 2026 for this addition.
 
 ### 9.3 Discovery verification and fallback
 
-Where local skills are permitted, multi-root discovery/inclusion of the orientation and skills in this exact non-Git AI working directory MUST still be tested in the Local configuration on the versions actually used. Run this experiment early in the macOS pilot, before relying on the skill architecture. Documentation of supported locations is not proof that the actual installation loads them.
+Where local skills are permitted, multi-root discovery/inclusion of the orientation and skills in this exact non-Git AI working directory MUST still be tested in the Copilot harness on the versions actually used. Run this experiment early in the macOS pilot, before relying on the skill architecture. Documentation of supported locations is not proof that the actual installation loads them.
 
 If the orientation or skills are absent or prohibited by policy:
 
@@ -894,15 +894,15 @@ Test the boundary through instrumented I/O and before/after sentinels around sou
 
 Run testing in two stages:
 
-- **Stage A — macOS pilot:** Test the package and daily workflow using synthetic repositories, notes, tickets, and attachments. Record Local skill discovery and practical usefulness; no private project data or access is required.
-- **Stage B — Windows 11 validation:** Test native paths, Python invocation, Local-mode skill discovery, and applicable policy restrictions on Windows 11. Successful macOS tests do not establish Windows support or organizational approval.
+- **Stage A — macOS pilot:** Test the package and daily workflow using synthetic repositories, notes, tickets, and attachments. Record Copilot skill discovery and practical usefulness; no private project data or access is required.
+- **Stage B — Windows 11 validation:** Test native paths, Python invocation, Copilot skill discovery, and applicable policy restrictions on Windows 11. Successful macOS tests do not establish Windows support or organizational approval.
 
 A macOS pilot may be published while Windows testing is pending. State untested platforms and policy configurations explicitly; do not describe a single-platform pilot as fully validated across both platforms.
 
-1. Record native OS, Python, exact latest stable VS Code and Copilot extension versions used, Local configuration/harness, account policy restrictions, package version, and date; no secrets in reports. Check Ask, Plan, and Agent behavior without requiring a different execution environment.
+1. Record native OS, Python, exact latest stable VS Code and Copilot extension versions used, session target, account policy restrictions, package version, and date; no secrets in reports. Check normal approvals in Interactive mode.
 2. Run preview/init from a reviewed local package; verify no software/configuration changes were requested.
 3. Open the generated daily workspace manually. Check separate root display and independent repo source-control behavior using mock repositories created manually for the test.
-4. Verify orientation discovery/inclusion from each MAIN/OTHER/DOCS root in fresh Local chats and available Ask/Plan/Agent modes. Inspect References/debug evidence and context reads/answer correctness, then repeat with renamed folders and after relocation. Verify all six skills and their resources separately; exercise explicit-attachment/direct CLI fallback. Test refresh with the target workspace open, including first-root changes and interruption recovery through the launcher. Record results in the maintainer tracker without shipping it.
+4. Verify orientation discovery/inclusion from each MAIN/OTHER/DOCS root in fresh Copilot chats and available interaction modes. Inspect References/debug evidence and context reads/answer correctness, then repeat with renamed folders and after relocation. Verify all six skills and their resources separately; exercise explicit-attachment/direct CLI fallback. Test refresh with the target workspace open, including first-root changes and interruption recovery through the launcher. Record results in the maintainer tracker without shipping it.
 5. Create a mock ticket, select optional files, archive and restore an attachment.
 6. Verify the daily AI root exposes all six skills, run read-only audit, and check that no installer material is needed. Remove/move the extracted installer and repeat direct daily commands.
 7. Make a trivial manual edit and an AI-assisted mock change. Confirm ordinary tests/review remain usable and no mandatory documentation ceremony appears.
@@ -987,9 +987,9 @@ Use configuration schema 1 with root_folder_name, parent_directory, directories.
 | Private data separate from distributable package | Reduce accidental disclosure and competing sources |
 | No same-root install retry or automatic updater | Keep first release safe and understandable |
 
-Target environment: Python 3.12+ and VS Code/Copilot in Local configuration, with optional local skills where permitted. Backup destinations are user-selected. Source and pilot releases may be published or shared directly, with macOS and Windows 11 validation recorded separately.
+Target environment: Python 3.12+ and VS Code with the Copilot session target, with optional local skills where permitted. Backup destinations are user-selected. Source and pilot releases may be published or shared directly, with macOS and Windows 11 validation recorded separately.
 
-Remaining environment-specific verification is not permission to add machinery. Record the actual Python version, exact VS Code/Copilot versions and Local configuration, non-Git multi-root skill discovery, applicable device restrictions, allowed data classes, and any needed internal prerequisite/authentication procedures. Each user chooses their backup destination during manual completion; there is no central backup-location decision blocking implementation. Neither central hosting nor availability of a second test platform blocks a clearly labelled pilot release. None changes the initialization write boundary.
+Remaining environment-specific verification is not permission to add machinery. Record the actual Python version, exact VS Code/Copilot versions and session target, non-Git multi-root skill discovery, applicable device restrictions, allowed data classes, and any needed internal prerequisite/authentication procedures. Each user chooses their backup destination during manual completion; there is no central backup-location decision blocking implementation. Neither central hosting nor availability of a second test platform blocks a clearly labelled pilot release. None changes the initialization write boundary.
 
 ## 21. Official sources and verification limits
 

@@ -27,7 +27,7 @@ INVENTORY = [
     'launchers/refresh_vscode_workspace macOS.command', 'launchers/refresh_vscode_workspace Windows.cmd',
     'configuration-examples/default.json', 'configuration-examples/renamed.json',
     'payload/root/README.md', 'payload/root/gitignore.txt', 'payload/root/DAILY_WORK.md',
-    'payload/root/copilot-instructions.md', 'payload/root/COPILOT_GUIDE.md',
+    'payload/root/code-ai.instructions.md', 'payload/root/COPILOT_GUIDE.md',
     'payload/project/overview.md', 'payload/project/reference-map.md',
     'payload/knowledge/README.md', 'payload/knowledge/examples/example-guide/guide.md',
     'payload/knowledge/examples/example-guide/assets/example-diagram.svg',
@@ -167,8 +167,8 @@ def manifest_for(sources):
             destinations.append(mapping('root', basename, 'markdown', 'framework'))
         elif name == 'payload/root/DAILY_WORK.md':
             destinations.append(mapping('ai_work', 'DAILY_WORK.md', 'markdown', 'generated'))
-        elif name == 'payload/root/copilot-instructions.md':
-            destinations.append(mapping('ai_work', '.github/copilot-instructions.md', 'markdown', 'user'))
+        elif name == 'payload/root/code-ai.instructions.md':
+            destinations.append(mapping('ai_work', '.github/instructions/code-ai.instructions.md', 'markdown', 'user'))
         elif name == 'payload/root/COPILOT_GUIDE.md':
             destinations.append(mapping('ai_work', 'COPILOT_GUIDE.md', 'markdown', 'generated'))
         elif name.startswith('payload/project/'):

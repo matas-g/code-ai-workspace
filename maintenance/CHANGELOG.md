@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recommend the VS Code Copilot session target for new workspaces. Install the editable shared orientation as a workspace-wide instruction so it loads beside repository guidance in the tested multi-root layouts ([#17](https://github.com/matas-g/code-ai-workspace/issues/17)).
+
 ## 0.1.26 — 30 November 2026
 
 - Tell Copilot to keep unselected tickets out of project-question searches and respect explicit ticket selections and inventory requests ([#3](https://github.com/matas-g/code-ai-workspace/issues/3)).

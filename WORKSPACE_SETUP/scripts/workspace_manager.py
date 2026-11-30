@@ -56,7 +56,7 @@ LAYOUT = [
     ("ai_work", "tools/LICENSE", "framework"),
     ("ai_work", "DAILY_WORK.md", "generated"), ("ai_work", "tools/workspace_manager.py", "framework"),
     ("ai_work", "COPILOT_GUIDE.md", "generated"),
-    ("ai_work", ".github/copilot-instructions.md", "user"),
+    ("ai_work", ".github/instructions/code-ai.instructions.md", "user"),
     ("ai_work", "tools/terminal_output_formatter.py", "framework"),
     ("ai_work", "tools/vscode_workspace_updater.py", "framework"),
     ("root", "refresh_vscode_workspace macOS.command", "framework"),
@@ -493,7 +493,7 @@ def validate_root(root, config, state, initializing=False):
                 result.append(finding("warning", path, "Workspace folders differ from the enabled/present inventory.", "Preview refresh; it replaces only folders and preserves other workspace content."))
     except (WorkspaceError, OSError, ValueError, TypeError) as exc:
         result.append(finding("error", "ide_configs", str(exc)))
-    result.append(finding("pending-manual", "Copilot Local", "Automatic orientation loading across workspace roots, skill discovery, Ask/Plan/Agent behavior and native Windows compatibility need manual evidence. Other IDEs require separate discovery checks.", "Follow " + config["directories"]["ai_work"] + "/COPILOT_GUIDE.md for discovery checks and manual fallback. Structural validation does not certify Copilot loading."))
+    result.append(finding("pending-manual", "VS Code Copilot", "Check instruction inclusion, explicit skill discovery and tool approvals in the selected harness on your platform. Other IDEs require separate discovery checks.", "Follow " + config["directories"]["ai_work"] + "/COPILOT_GUIDE.md for discovery checks and manual fallback. Structural validation does not certify Copilot loading."))
     return result
 
 
