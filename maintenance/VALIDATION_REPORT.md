@@ -18,6 +18,24 @@ Built from `439a257` plus release preparation. The installation archive is `code
 
 The [source-candidate manual checks](MANUAL_TESTS.md#observed-vs-code-and-copilot-archive-search--30-november-2026) recorded archive filtering in the VS Code Search view and remaining Copilot search limits. Separate [Copilot qualification](MANUAL_TESTS.md#copilot-harness-qualification--30-november-2026) and [narrow-terminal observations](MANUAL_TESTS.md#observed-macos-narrow-terminal-rendering--30-november-2026) retain their tested scope. This release run exercised the extracted tools through direct commands. Python 3.12 execution, native Windows 11, [remaining macOS GUI checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain unverified. Logs and the verification script are under `_tmp/release-0.1.27.FEQjrJ/`.
 
+## GitHub source-download setup — issue #15 — 1 December 2026
+
+**Release:** [0.1.27](#release-0127--30-november-2026)
+
+Downloaded the [GitHub-generated source ZIP](https://github.com/matas-g/code-ai-workspace/archive/b34d8c656382cabb2bc3cc478d82e48f30fc9de1.zip) for the release commit. ZIP integrity, the extracted Start launcher's executable bit and the installer manifest's equality with the installation ZIP passed. The source ZIP's SHA-256 was `520912da630260838f41c840d498aee19480c1069ba929c4b825bd9e53bcf5d9`.
+
+On macOS 27.2.1 (26B131), arm64, with Python 3.15.0, shell runs of the extracted Start launcher passed default preview cancellation, default creation and renamed creation using the shipped example. Setup ran from the downloaded bytes without preparing hashes. The renamed tree moved to a new location and its installer was taken out of its original location. Both layouts passed installed validation and generated guide links and anchors. Logs and fixtures are under `_tmp/native-launchers-0.1.27.VnKooo/`. The independent first-time user check remains open.
+
+## First-use rehearsal companion checks — issue #15 — 30 November 2026
+
+**Release:** [0.1.27](#release-0127--30-november-2026)
+
+Verified the release ZIP against its SHA-256 sidecar and checked that native Finder extraction preserved the macOS Start executable bit. On macOS 27.2.1 (26B131), arm64, with Python 3.15.0, the extracted default setup and a renamed setup from a local Git archive of release commit `b34d8c6` each passed preview cancellation and approved creation. For both, canceling registration preserved configuration and workspace bytes. Approving registration and canceling the workspace phase preserved its bytes. Completing that phase added the correct relative folders.
+
+Checked 29 local links and anchors in the source entry guides, 14 in the extracted entry guides and 49 in each of the generated layouts, including the recovery and optional Python anchors. From an unrelated working directory, installed validation and audit returned zero errors and warnings in both layouts. The direct ticket create, archive and restore commands retained the sample description and left a single active ticket. The renamed tree was moved and its installer path retired before the link and direct-command checks.
+
+The [manual evidence](MANUAL_TESTS.md#macos-first-use-rehearsal--30-november-2026) records Finder and Copilot observations. This session used a local source snapshot, and the product suite was outside this rehearsal. Shell transcripts and sanitized assertions are in `_tmp/first-use-0.1.27/evidence/`.
+
 ## Archived ticket search exclusion — 30 November 2026
 
 **Release:** [0.1.27](#release-0127--30-november-2026)
