@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.28 — 1 December 2026
+
+- Update release notes and compatibility guidance with the observed default macOS launcher behavior, including the Terminal profile's handling of completed windows ([#14](https://github.com/matas-g/code-ai-workspace/issues/14)).
+- Record source-download setup and first-use rehearsal results, including the remaining independent user check ([#15](https://github.com/matas-g/code-ai-workspace/issues/15)).
+
 ## 0.1.27 — 30 November 2026
 
 - Exclude archived ticket folders from the VS Code Search view in new workspaces. The rule is editable and refresh preserves it. Document when to archive tickets, how to select an active ticket in a new chat, and the remaining Copilot limitation ([#3](https://github.com/matas-g/code-ai-workspace/issues/3)).

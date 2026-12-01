@@ -1,9 +1,22 @@
 # Validation report — design 1.0
 
-**Last updated:** 30 November 2026<br>
-**Latest published release:** [0.1.27](#release-0127--30-november-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
+**Last updated:** 1 December 2026<br>
+**Latest published release:** [0.1.28](#release-0128--1-december-2026). See [manual tests](MANUAL_TESTS.md) for native platform observations.
 
 The release line identifies when a change entered a release. Each evidence entry describes the candidate, environment and checks observed at the time.
+
+## Release 0.1.28 — 1 December 2026
+
+Built from `60628d8` plus release preparation. The installation archive is `code-ai-workspace-0.1.28.zip`, SHA-256 `ff0c002d91468606d1f0d8ac7300de5712b77c2a1e8fd1bd43a59e81a3da9949`. It uses design 1.0 and requires Python 3.12 or later. The version and packaged guidance are the user-visible changes.
+
+| Check | Result |
+|---|---|
+| Isolated package | All 150 tests passed in 29.027 seconds on macOS 27.2.1 (26B131), arm64, Python 3.15.0 (`/opt/homebrew/bin/python3`) with `-I -S -B`. The prepared checkout and isolated package passed the read-only builder check, and tested inputs matched the shipped bytes. |
+| Archive and links | Verified the ZIP and sidecar checksum, all 41 allowlisted members and their metadata, and all 37 manifest hashes. A separate build from the isolated package reproduced the ZIP and checksum byte for byte with zlib 1.2.12. Native macOS `ditto` extraction kept the Start launcher's executable bit. Verified 36 checkout links, 21 extracted user-document links and 66 generated links in each layout. |
+| Extracted setup and relocation | Preview cancellation left the target absent. Default and renamed installations each created 31 files. After moving both trees and removing the extracted installer, validation, audit, plan-bound refresh, multiline ticket creation, archive and restore passed from another working directory. Refresh refused a stale plan and preserved the archive-search setting. Ticket transfers preserved bytes and tested POSIX modes. Validation passed after removal of the optional guide. An older interpreter and changed immutable input were refused before target creation. |
+| Previous artifacts | Archived the 0.1.27 ZIP and checksum in `_old zips/`. Both matched their original Git blobs, and the archived checksum verified. |
+
+The [native launcher observations](MANUAL_TESTS.md#user-assisted-native-macos-launcher-checks--1-december-2026) and [GitHub source-download checks](#github-source-download-setup--issue-15--1-december-2026) retain their 0.1.27 scope. This release's artifact checks used direct commands. Exact-minimum Python 3.12 execution, native Windows 11, [broader macOS launcher and recovery checks](https://github.com/matas-g/code-ai-workspace/issues/14) and the [independent first-use journey](https://github.com/matas-g/code-ai-workspace/issues/15) remain unverified. Logs and the verification script are under `_tmp/release-0.1.28.Ii19ji/`.
 
 ## Release 0.1.27 — 30 November 2026
 

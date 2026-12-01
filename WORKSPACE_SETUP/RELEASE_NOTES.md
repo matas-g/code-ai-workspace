@@ -2,6 +2,10 @@
 
 For supported environments and workarounds that apply to this package, see [compatibility and known limitations](COMPATIBILITY.md).
 
+## 0.1.28 — 1 December 2026
+
+The macOS pilot now records successful default setup and refresh launched from Finder, plus default and renamed setup from a GitHub source download. The existing Terminal profile controls whether the window stays visible after the launcher exits. If you already use 0.1.27, you can continue using your current workspace.
+
 ## 0.1.27 — 30 November 2026
 
 - New workspaces recommend the **Copilot** session target and install a shared instruction that applies across the workspace. The macOS pilot exercised all six skills in default and relocated workspaces.

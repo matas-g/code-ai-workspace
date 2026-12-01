@@ -4,7 +4,7 @@ These limits apply to the version shown by the setup launcher. For changes betwe
 
 ## Compatibility
 
-- **Operating systems.** The ZIP includes macOS and Windows launchers. Testing has focused on macOS. Native Windows 11 compatibility and some macOS launcher and terminal behavior still need verification.
+- **Operating systems.** The ZIP includes macOS and Windows launchers. Default setup and refresh were exercised from Finder on macOS. Terminal's profile controls whether the window stays visible after the launcher exits. Native Windows 11 compatibility and additional macOS launcher and recovery cases still need verification.
 - **Python and filesystem.** Setup and daily tools require a manually installed, approved Python 3.12 or later. This pilot was tested with Python 3.15.0. Ticket creation requires a local filesystem that supports hard links.
 - **VS Code and Copilot.** Use the **Copilot** session target for new workspaces. The macOS pilot exercised VS Code 1.148.0 with Copilot Chat 0.76.0, Interactive mode and Manual permissions. Earlier observations used Local. Check discovery in your own VS Code and Copilot versions, account and policy settings. Structural validation alone cannot establish that Copilot loaded an instruction or skill.
 - **Other editors.** Shared files and Python tools work independently of VS Code. Project import and Copilot integration need separate testing in each editor.

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "package_version": "0.1.27",
+  "package_version": "0.1.28",
   "design_version": "1.0",
   "minimum_python": "3.12",
   "files": [
     {
       "source": "COMPATIBILITY.md",
-      "sha256": "d72eff782159bdac649e2be1794942a45d2319d74b0a9f34b0f38f6107f02870",
+      "sha256": "a3b68c6b10dda8b73a267bd792547f339ac65c73f1b139a98f7977226612f4c5",
       "destinations": []
     },
     {
@@ -23,7 +23,7 @@
     },
     {
       "source": "RELEASE_NOTES.md",
-      "sha256": "2c836e115774039e6365eedd789dbb9c0adef42be393181313650a85d1ddbfc3",
+      "sha256": "0c167352f9746ff55732e042f0549157098279c14c5fe738b199c2a43ec65c72",
       "destinations": []
     },
     {
@@ -370,7 +370,7 @@
     },
     {
       "source": "scripts/workspace_manager.py",
-      "sha256": "4c9e6232592119fc14f03d6b7c51b7b1eb95fdc15b32018486a8dea168277dab",
+      "sha256": "43c3b11c0d10fe7c58b3d74765573dd3c56d7aac7d270738b80a700d1d5e33eb",
       "destinations": [
         {
           "directory_id": "ai_work",
